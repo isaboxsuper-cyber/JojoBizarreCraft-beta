@@ -20,6 +20,8 @@ public class ModTabs {
                         output.accept(ModItems.STONE_MASK.get());
                         output.accept(ModItems.VAMPIRE_KNIFE.get());
                         output.accept(ModItems.BLOOD_VIAL.get());
+                        output.accept(ModItems.AJA_MASK.get());
+                        output.accept(ModItems.WOODEN_STAKE.get());
                         output.accept(ModItems.RED_STONE_OF_AJA.get());
                         output.accept(ModItems.SUNSCREEN.get());
                         output.accept(ModItems.ROKAKAKA.get());

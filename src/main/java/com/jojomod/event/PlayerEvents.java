@@ -54,6 +54,10 @@ public class PlayerEvents {
         int t = p.tickCount;
 
         // O efeito "Protecao contra o Sol" e a fonte da verdade (leite/comandos o removem); d.sunscreen so espelha a duracao.
+        // Imunidade de Aja: so enquanto um vampiro usa a Mascara de Aja com a pedra encaixada
+        ItemStack headItem = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        d.aja = d.vampire && headItem.is(ModItems.AJA_MASK.get())
+                && com.jojomod.item.BloodItems.state(headItem) == com.jojomod.item.BloodItems.AJA;
         MobEffectInstance sunFx = p.getEffect(ModEffects.SUN_PROTECTION);
         d.sunscreen = sunFx == null ? 0 : sunFx.getDuration();
 
@@ -260,10 +264,26 @@ public class PlayerEvents {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         ItemStack stack = event.getItem();
         if (!p.getData(ModAttachments.JOJO).vampire) return;
-        if (stack.has(DataComponents.FOOD) && !stack.is(ModItems.ROKAKAKA.get())) {
+        if (stack.has(DataComponents.FOOD) && !stack.is(ModItems.ROKAKAKA.get()) && !vampireCanEat(stack)) {
             event.setCanceled(true);
             Combat.msg(p, "vampire_no_food");
         }
+    }
+
+    /** Carne crua e carne podre o vampiro come sem problemas. */
+    private static boolean vampireCanEat(ItemStack s) {
+        return s.is(net.minecraft.world.item.Items.BEEF) || s.is(net.minecraft.world.item.Items.PORKCHOP)
+                || s.is(net.minecraft.world.item.Items.CHICKEN) || s.is(net.minecraft.world.item.Items.MUTTON)
+                || s.is(net.minecraft.world.item.Items.RABBIT) || s.is(net.minecraft.world.item.Items.ROTTEN_FLESH);
+    }
+
+    @SubscribeEvent
+    public static void onUseItemFinish(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (!p.getData(ModAttachments.JOJO).vampire || !vampireCanEat(event.getItem())) return;
+        // sem Fome/Veneno da carne crua ou podre
+        p.removeEffect(MobEffects.HUNGER);
+        p.removeEffect(MobEffects.POISON);
     }
 
     // ============ MORTE DO JOGADOR / LOGIN ============

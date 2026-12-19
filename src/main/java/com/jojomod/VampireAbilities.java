@@ -46,6 +46,7 @@ public final class VampireAbilities {
             case "drain" -> {
                 LivingEntity t = Combat.target(p, 4);
                 if (t == null) { Combat.msg(p, "no_victim"); return; }
+                if (!Combat.hasBlood(t)) { Combat.msg(p, "no_blood"); return; }
                 if (!Cooldowns.ready(p, "vampire.drain", 40)) return;
                 Combat.shout(p, "vampire.drain");
                 Combat.hit(p, t, 6.0F);
@@ -170,6 +171,7 @@ public final class VampireAbilities {
                 lvl.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.6F);
                 int hits = 0;
                 for (LivingEntity t : Combat.ray(p, 3.5)) {
+                    boolean bloody = Combat.hasBlood(t);
                     if (t instanceof ServerPlayer tp && clashBlocked(p, tp)) continue;
                     Combat.abilityHit = true;
                     try {
@@ -177,7 +179,7 @@ public final class VampireAbilities {
                     } finally {
                         Combat.abilityHit = false;
                     }
-                    hits++;
+                    if (bloody) hits++;
                 }
                 if (hits > 0) {
                     p.heal(2.0F * hits);

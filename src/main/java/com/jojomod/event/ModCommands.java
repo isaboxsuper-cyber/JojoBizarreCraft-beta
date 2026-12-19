@@ -38,6 +38,9 @@ public class ModCommands {
                 .then(Commands.literal("xp")
                         .then(Commands.argument("amount", IntegerArgumentType.integer(0, 100000))
                                 .executes(ctx -> addXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
+                .then(Commands.literal("vxp")
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(0, 100000))
+                                .executes(ctx -> addVampXp(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "amount")))))
                 .then(Commands.literal("zeppeli").executes(ctx -> zeppeli(ctx.getSource())))
                 .then(Commands.literal("reset").executes(ctx -> reset(ctx.getSource()))));
     }
@@ -84,8 +87,14 @@ public class ModCommands {
     private static int addXp(CommandSourceStack src, int amount) throws CommandSyntaxException {
         JojoData d = src.getPlayerOrException().getData(ModAttachments.JOJO);
         d.standXp += amount;
+        src.sendSuccess(() -> Component.literal("Stand XP: " + d.standXp), true);
+        return 1;
+    }
+
+    private static int addVampXp(CommandSourceStack src, int amount) throws CommandSyntaxException {
+        JojoData d = src.getPlayerOrException().getData(ModAttachments.JOJO);
         d.vampXp += amount;
-        src.sendSuccess(() -> Component.literal("Stand XP: " + d.standXp + " | Vampire XP: " + d.vampXp), true);
+        src.sendSuccess(() -> Component.literal("Vampire XP: " + d.vampXp), true);
         return 1;
     }
 
@@ -94,6 +103,7 @@ public class ModCommands {
         ServerLevel lvl = (ServerLevel) p.level();
         ZeppeliEntity z = ModEntities.ZEPPELI.get().create(lvl);
         if (z == null) return 0;
+        z.setPersistenceRequired();
         z.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0.0F);
         lvl.addFreshEntity(z);
         src.sendSuccess(() -> Component.literal("Zeppeli spawned"), true);

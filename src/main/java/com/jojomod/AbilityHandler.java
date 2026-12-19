@@ -79,9 +79,13 @@ public final class AbilityHandler {
 
     private static void toggleVampire(ServerPlayer p) {
         JojoData d = p.getData(ModAttachments.JOJO);
+        if (p.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.AJA_MASK.get())) {
+            useAjaMask(p);
+            return;
+        }
         if (d.vampire) {
-            d.vampire = false;
-            Combat.msg(p, "vampire_off");
+            // Sem volta: so a Estaca de Madeira faz renascer humano
+            Combat.msg(p, "vampire_permanent");
             return;
         }
         if (!p.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.STONE_MASK.get())) {
@@ -94,7 +98,8 @@ public final class AbilityHandler {
             return;
         }
         // o sangue da mascara e consumido na transformacao (a mascara volta ao normal, ou Aja se ja tiver a pedra)
-        com.jojomod.item.BloodItems.setState(maskStack, d.aja ? com.jojomod.item.BloodItems.AJA : com.jojomod.item.BloodItems.NORMAL);
+        com.jojomod.item.BloodItems.setState(maskStack, com.jojomod.item.BloodItems.NORMAL);
+        maskStack.hurtAndBreak(1, p, EquipmentSlot.HEAD);
         if (p.getHealth() > 5.0F) p.hurt(p.damageSources().generic(), 4.0F);
         d.vampire = true;
         d.blood = 20;
@@ -105,6 +110,41 @@ public final class AbilityHandler {
         lvl.playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.8F, 0.6F);
         Combat.chat(p, "vampire_on");
         Awards.grant(p, "phantom_blood");
+    }
+
+    /** Mascara de Aja na cabeca + V (ou botao direito na Pedra): encaixa a Pedra de Aja e liga a imunidade ao sol. */
+    public static void useAjaMask(ServerPlayer p) {
+        JojoData d = p.getData(ModAttachments.JOJO);
+        ItemStack head = p.getItemBySlot(EquipmentSlot.HEAD);
+        if (!head.is(ModItems.AJA_MASK.get())) {
+            Combat.msg(p, "aja_need");
+            return;
+        }
+        if (!d.vampire) {
+            Combat.msg(p, "aja_need_vampire");
+            return;
+        }
+        if (com.jojomod.item.BloodItems.state(head) == com.jojomod.item.BloodItems.AJA) {
+            Combat.msg(p, "aja_already");
+            return;
+        }
+        ItemStack stone = ItemStack.EMPTY;
+        for (ItemStack s : p.getInventory().items) {
+            if (s.is(ModItems.RED_STONE_OF_AJA.get())) { stone = s; break; }
+        }
+        if (stone.isEmpty() && p.getOffhandItem().is(ModItems.RED_STONE_OF_AJA.get())) stone = p.getOffhandItem();
+        if (stone.isEmpty() && !p.isCreative()) {
+            Combat.msg(p, "aja_need_stone");
+            return;
+        }
+        if (!p.isCreative()) stone.shrink(1);
+        com.jojomod.item.BloodItems.setState(head, com.jojomod.item.BloodItems.AJA);
+        d.aja = true;
+        ServerLevel sl = (ServerLevel) p.level();
+        sl.sendParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 40, 0.5, 0.8, 0.5, 0.1);
+        sl.playSound(null, p.blockPosition(), ModSounds.AJA_ACTIVATE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        Combat.chat(p, "aja_used");
+        Awards.grant(p, "red_stone");
     }
 
     private static void useAbility(ServerPlayer p, String id) {

@@ -84,6 +84,17 @@ public final class Combat {
                 e -> e != p && e.isAlive() && !e.isSpectator() && e.distanceToSqr(p) <= radius * radius);
     }
 
+    /** Tem sangue para ser drenado? Mortos-vivos, golems, blazes, slimes etc. nao tem. */
+    public static boolean hasBlood(LivingEntity e) {
+        if (e.getType().is(EntityTypeTags.UNDEAD)) return false;
+        return !(e instanceof net.minecraft.world.entity.animal.IronGolem
+                || e instanceof net.minecraft.world.entity.animal.SnowGolem
+                || e instanceof net.minecraft.world.entity.monster.Blaze
+                || e instanceof net.minecraft.world.entity.monster.Vex
+                || e instanceof net.minecraft.world.entity.monster.Slime
+                || e instanceof net.minecraft.world.entity.monster.breeze.Breeze);
+    }
+
     public static boolean isEvil(LivingEntity e) {
         if (e.getType().is(EntityTypeTags.UNDEAD)) return true;
         if (VampireMobs.is(e)) return true;

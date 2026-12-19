@@ -21,7 +21,9 @@ public class ModBusEvents {
     @SubscribeEvent
     public static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(ModEntities.ZEPPELI.get(), SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (type, level, reason, pos, rand) -> !ZeppeliEntity.existsIn(level.getLevel())
+                        && Mob.checkMobSpawnRules(type, level, reason, pos, rand),
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }
