@@ -123,7 +123,7 @@
   "msg.jojomod.unlocked": "§aUnlocked: §f%s",
   "msg.jojomod.vampire_no_food": "§4Vampires only feed on blood.",
   "msg.jojomod.vampire_off": "§7You return to human form.",
-  "msg.jojomod.vampire_on": "§4§lThe spikes pierce your skull... you abandoned humanity! (V = back to human)",
+  "msg.jojomod.vampire_on": "§4§lThe spikes pierce your skull... you abandoned humanity!",
   "msg.jojomod.water_walk_off": "§7The Hamon water walk fades.",
   "msg.jojomod.water_walk_on": "§bYou can walk on water for 30 seconds!",
   "msg.jojomod.zeppeli_done": "§e<Zeppeli> You have mastered everything I could teach. Go, and protect the world!",
