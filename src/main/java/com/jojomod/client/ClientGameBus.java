@@ -36,6 +36,7 @@ public class ClientGameBus {
         if (event.isUseItem() && ClientState.sync.combat() && ClientState.sync.standActive()) {
             event.setCanceled(true);
             event.setSwingHand(false);
+            PacketDistributor.sendToServer(new ActionPayload(8, "")); // modo piloto: marcar alvo
         }
     }
 

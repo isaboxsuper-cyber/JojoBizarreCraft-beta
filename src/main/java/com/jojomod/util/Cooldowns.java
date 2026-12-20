@@ -25,6 +25,16 @@ public final class Cooldowns {
         return true;
     }
 
+    /** Igual a ready, mas sem mensagem e sem ignorar o criativo (usado pela IA do Stand piloto). */
+    public static boolean readyQuiet(ServerPlayer p, String key, int ticks) {
+        long now = Scheduler.now();
+        String k = p.getUUID() + ":" + key;
+        Long until = MAP.get(k);
+        if (until != null && until > now) return false;
+        MAP.put(k, now + ticks);
+        return true;
+    }
+
     public static void clear() {
         MAP.clear();
     }

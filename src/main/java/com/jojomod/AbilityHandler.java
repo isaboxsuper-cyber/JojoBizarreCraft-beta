@@ -27,6 +27,7 @@ public final class AbilityHandler {
             case 4 -> setHotbar(p, arg);
             case 5 -> toggleCombat(p);
             case 6 -> VampireTree.buy(p, arg);
+            case 8 -> StandManager.mark(p);
             case 7 -> StandManager.setBlock(p, "1".equals(arg));
             default -> { }
         }

@@ -159,31 +159,13 @@ public class StandEntity extends Entity {
         }
     }
 
-    /** Voo livre: o Stand segue a mira do dono (ate o limite de distancia) e queima o que tocar. */
+    /** Marca (servidor) do alvo escolhido pelo dono para o Stand piloto atacar. */
+    public java.util.UUID markUuid;
+    public int aiCd = 0;
+
+    /** Modo piloto: o Stand age sozinho (ver util/PilotAI). */
     private void remoteTick(Player owner) {
-        double max = 20.0;
-        if (owner instanceof net.minecraft.server.level.ServerPlayer sp) max = com.jojomod.Stands.range(sp, 20.0) + 4.0 * sp.getData(com.jojomod.ModAttachments.JOJO).stat(2);
-        net.minecraft.world.phys.Vec3 aim = owner.pick(max, 1.0F, false).getLocation();
-        net.minecraft.world.phys.Vec3 away = aim.subtract(owner.position());
-        if (away.length() > max) aim = owner.position().add(away.normalize().scale(max));
-        net.minecraft.world.phys.Vec3 cur = position();
-        net.minecraft.world.phys.Vec3 delta = aim.subtract(cur);
-        double len = delta.length();
-        if (len > 0.3) {
-            net.minecraft.world.phys.Vec3 step = delta.scale(Math.min(len, 0.9) / len);
-            setPos(cur.x + step.x, cur.y + step.y, cur.z + step.z);
-            setYRot((float) (net.minecraft.util.Mth.atan2(-delta.x, delta.z) * 180.0 / Math.PI));
-        }
-        if (level() instanceof net.minecraft.server.level.ServerLevel lvl) {
-            lvl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, getX(), getY() + 1.0, getZ(), 4, 0.3, 0.5, 0.3, 0.02);
-            if (tickCount % 10 == 0 && owner instanceof net.minecraft.server.level.ServerPlayer sp) {
-                for (net.minecraft.world.entity.LivingEntity e : lvl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                        getBoundingBox().inflate(2.5), x -> x != owner && x.isAlive())) {
-                    e.setRemainingFireTicks(100);
-                    com.jojomod.util.Combat.hit(sp, e, 3.0F);
-                }
-            }
-        }
+        if (owner instanceof net.minecraft.server.level.ServerPlayer sp) com.jojomod.util.PilotAI.tick(this, sp);
     }
 
     private void clientTick() {

@@ -72,6 +72,20 @@ public final class StandManager {
         e.play(StandEntity.ACT_PUNCH, 7);
     }
 
+    /** Botao direito em modo piloto: marca a entidade mirada como alvo (ou limpa a marca). */
+    public static void mark(ServerPlayer p) {
+        StandEntity e = ACTIVE.get(p.getUUID());
+        if (e == null || e.isRemoved() || !e.remote()) return;
+        net.minecraft.world.entity.LivingEntity t = com.jojomod.util.Combat.target(p, 48.0);
+        if (t == null) {
+            if (e.markUuid != null) com.jojomod.util.Combat.msg(p, "pilot_clear");
+            e.markUuid = null;
+        } else {
+            e.markUuid = t.getUUID();
+            com.jojomod.util.Combat.msg(p, "pilot_mark", t.getDisplayName());
+        }
+    }
+
     public static void setBlock(ServerPlayer p, boolean on) {
         StandEntity e = ACTIVE.get(p.getUUID());
         if (e == null || e.isRemoved()) return;
@@ -91,6 +105,9 @@ public final class StandManager {
         if (e == null || e.isRemoved()) return false;
         boolean now = !e.remote();
         e.setRemote(now);
+        e.markUuid = null;
+        e.aiCd = 0;
+        if (now) e.setBlocking(false);
         if (!now) {
             e.setPos(p.getX(), p.getY(), p.getZ());
             e.setPhase(StandEntity.PHASE_APPEAR);
