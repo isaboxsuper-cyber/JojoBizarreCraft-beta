@@ -53,6 +53,10 @@ public final class StandManager {
         }
     }
 
+    public static StandEntity of(ServerPlayer p) {
+        return ACTIVE.get(p.getUUID());
+    }
+
     public static void play(ServerPlayer p, int action, int ticks) {
         StandEntity e = ACTIVE.get(p.getUUID());
         if (e != null && !e.isRemoved() && e.phase() != StandEntity.PHASE_DISAPPEAR) e.play(action, ticks);

@@ -47,6 +47,7 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
 
     @Override
     public boolean shouldRender(StandEntity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) {
+        if (TimeStopFx.hideOriginal(e)) return false;
         return true;
     }
 

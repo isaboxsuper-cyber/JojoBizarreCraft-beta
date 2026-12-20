@@ -46,6 +46,23 @@ public class TimeStopFx {
     /** Duracao do flash de cores invertidas (ticks). */
     private static final int FLASH_TICKS = 12;
 
+    /** true enquanto eu mesmo redesenho o dono/Stand coloridos (a copia original em cinza e escondida). */
+    private static boolean colorPass = false;
+
+    /** Esconde o desenho original (que seria cinza) do dono do tempo e do Stand dele: so a copia colorida aparece. */
+    public static boolean hideOriginal(Entity e) {
+        if (colorPass || chainFailed || !ClientState.timeStopped || ClientState.timeStopTicks < FLASH_TICKS) return false;
+        if (ClientState.timeStopOwner == null) return false;
+        if (e instanceof Player pl) return pl.getUUID().equals(ClientState.timeStopOwner);
+        if (e instanceof StandEntity se) return ClientState.timeStopOwner.equals(se.ownerUuid());
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onRenderPlayer(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
+        if (hideOriginal(event.getEntity())) event.setCanceled(true);
+    }
+
     private static PostChain chain;
     private static boolean chainFailed = false;
     private static int chainW = -1, chainH = -1;
@@ -57,6 +74,12 @@ public class TimeStopFx {
         if (ClientState.timeStopped) ClientState.timeStopTicks++;
         LocalPlayer p = mc.player;
         if (p == null) return;
+        // o Stand do dono do tempo continua animando mesmo com o mundo congelado
+        if (ClientState.timeStopped && ClientState.timeStopOwner != null && mc.level != null) {
+            for (Entity e : mc.level.entitiesForRendering()) {
+                if (e instanceof StandEntity se && ClientState.timeStopOwner.equals(se.ownerUuid())) mc.level.tickNonPassenger(se);
+            }
+        }
         if (ClientState.selfFrozen && ClientState.timeStopped) {
             if (!ClientState.lockSet) {
                 ClientState.lockYaw = p.getYRot();
@@ -182,7 +205,7 @@ public class TimeStopFx {
         Camera cam = event.getCamera();
         Vec3 cp = cam.getPosition();
         PoseStack ps = event.getPoseStack();
-        float pt = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float pt = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         EntityRenderDispatcher disp = mc.getEntityRenderDispatcher();
 
@@ -199,7 +222,12 @@ public class TimeStopFx {
             double y = Mth.lerp((double) pt, e.yo, e.getY()) - cp.y;
             double z = Mth.lerp((double) pt, e.zo, e.getZ()) - cp.z;
             float yaw = Mth.lerp(pt, e.yRotO, e.getYRot());
-            disp.render(e, x, y, z, yaw, pt, ps, buf, disp.getPackedLightCoords(e, pt));
+            colorPass = true;
+            try {
+                disp.render(e, x, y, z, yaw, pt, ps, buf, disp.getPackedLightCoords(e, pt));
+            } finally {
+                colorPass = false;
+            }
         }
         buf.endBatch();
     }

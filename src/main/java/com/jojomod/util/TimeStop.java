@@ -56,6 +56,14 @@ public final class TimeStop {
 
     /** Todo tick do servidor: mantem os jogadores congelados no lugar e com a camera travada. */
     public static void tick(MinecraftServer server) {
+        // O Stand do dono do tempo continua se mexendo e animando (o mundo congelado nao o ticka sozinho)
+        if (owner != null) {
+            ServerPlayer op = server.getPlayerList().getPlayer(owner);
+            if (op != null) {
+                com.jojomod.entity.StandEntity st = com.jojomod.StandManager.of(op);
+                if (st != null && !st.isRemoved() && st.level() instanceof ServerLevel sl) sl.tickNonPassenger(st);
+            }
+        }
         if (FROZEN.isEmpty()) return;
         Iterator<Map.Entry<UUID, Frozen>> it = FROZEN.entrySet().iterator();
         while (it.hasNext()) {
@@ -82,5 +90,8 @@ public final class TimeStop {
         FROZEN.clear();
         server.tickRateManager().setFrozen(false);
         PacketDistributor.sendToAllPlayers(new TimeStopPayload(false, NONE, false));
+        // corta o "ZA WARUDO" se o som for maior que o tempo parado
+        com.jojomod.StandSounds.stopAll(server, com.jojomod.ModSounds.STAR_PLATINUM_TIME_STOP,
+                com.jojomod.ModSounds.THE_WORLD_TIME_STOP, com.jojomod.ModSounds.TIME_SKIP);
     }
 }
