@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -100,23 +101,33 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         float pitch = Mth.lerp(pt, owner.xRotO, owner.getXRot());
         float headRel = Mth.clamp(Mth.wrapDegrees(bodyYaw - headYaw), -70F, 70F);
 
-        // ----- postura base: FLUTUANDO (inclina como quem voa, pernas arrastando) -----
-        float lean = -10F - 40F * Mth.clamp(fn, 0F, 1.6F) + (fn < 0F ? 22F * -fn : 0F)
-                - (sprint ? 12F : 0F) - (crouch ? 10F : 0F);
-        p.set("waist", lean, 0F, -12F * sn);
-        p.set("head", -pitch * 0.9F - lean * 0.6F, headRel, 0F);
+        // ----- postura base: FLUTUANDO, reagindo a frente / tras / lados / cima / baixo -----
+        float fwdAmt = Mth.clamp(fn, 0F, 1.4F);
+        float backAmt = Mth.clamp(-fn, 0F, 1F);
+        float sideAmt = Mth.clamp(sn, -1F, 1F);
+        float vy = Mth.clamp(Mth.lerp(pt, e.vPrev, e.v) / 0.4F, -1F, 1F);
+        float up = Math.max(0F, vy), down = Math.max(0F, -vy);
 
-        float trail = -(8F + 38F * Mth.clamp(moving, 0F, 1.3F));
-        p.set("right_leg", trail + wave * 4F, 0F, 3F);
-        p.set("left_leg", trail - wave * 4F, 0F, -3F);
+        // frente: inclina para a frente (suave); tras: recua o tronco; cima/baixo: arqueia
+        float lean = -6F - 20F * fwdAmt + 12F * backAmt - (sprint ? 6F : 0F) - (crouch ? 8F : 0F)
+                + 8F * down - 5F * up;
+        p.set("waist", lean, 0F, -14F * sideAmt);
+        p.set("head", -pitch * 0.9F - lean * 0.6F, headRel, 3F * sideAmt);
 
-        float armBack = 14F - 55F * Mth.clamp(moving, 0F, 1.2F) - (sprint ? 15F : 0F);
-        p.set("right_arm", armBack + Mth.sin(t * 0.1F) * 4F, 0F, 9F);
-        p.set("left_arm", armBack - Mth.sin(t * 0.1F) * 4F, 0F, -9F);
+        // pernas acompanham o movimento: arrastam para tras ao avancar, vao a frente ao recuar
+        float trail = -(6F + 24F * fwdAmt) + 14F * backAmt - 10F * up + 12F * down;
+        float spread = 3F + 8F * Math.abs(sideAmt);
+        p.set("right_leg", trail + wave * 4F, 0F, spread + (sideAmt > 0F ? 6F * sideAmt : 0F));
+        p.set("left_leg", trail - wave * 4F, 0F, -spread + (sideAmt < 0F ? 6F * sideAmt : 0F));
+
+        // bracos: para tras ao avancar, para a frente ao recuar, erguidos ao subir
+        float armBack = 14F - 38F * fwdAmt + 22F * backAmt - (sprint ? 8F : 0F) + 18F * up + 10F * down;
+        p.set("right_arm", armBack + Mth.sin(t * 0.1F) * 4F, 0F, 9F + 6F * Math.abs(sideAmt) + 8F * down);
+        p.set("left_arm", armBack - Mth.sin(t * 0.1F) * 4F, 0F, -9F - 6F * Math.abs(sideAmt) - 8F * down);
 
         p.dist = -0.95F - Mth.clamp(f * 2.0F, -0.35F, 0.35F);
         p.lateral = 0.8F - Mth.clamp(s * 2.0F, -0.3F, 0.3F);
-        p.yOff = 0.35F + bob * 0.05F - (crouch ? 0.2F : 0F);
+        p.yOff = 0.35F + bob * 0.05F - (crouch ? 0.2F : 0F) + 0.18F * up - 0.12F * down;
 
         // ----- modo de combate: guarda levantada, mais perto -----
         if (cw > 0.01F) {
@@ -257,7 +268,8 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         if (m == null) return;
 
         Minecraft mc = Minecraft.getInstance();
-        boolean armsOnly = owner == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
+        boolean armsOnly = false;
+        boolean firstPerson = owner == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
 
         Pose pose = compute(entity, owner, pt);
 
@@ -284,6 +296,10 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
             wz = oz + fz * pose.dist + rz * pose.lateral;
         }
 
+        // 1a pessoa: o Stand fica transparente quando esta MUITO perto da camera / bem a frente do jogador
+        // (nao muda na posicao de descanso, atras do jogador, nem longe a frente)
+        if (firstPerson && !pose.remote) pose.alpha *= firstPersonFade(mc, wx, wy + 0.9, wz);
+
         ps.pushPose();
         ps.translate(wx - ex, wy - ey, wz - ez);
         ps.mulPose(Axis.YP.rotationDegrees(180F - yaw));
@@ -308,6 +324,23 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
                         .setNormal(v[5], v[6], v[7]);
             }
         }
+    }
+
+    /** 1.0 = opaco; cai ate ~0.15 quando o corpo do Stand esta colado na frente da camera. */
+    private static float firstPersonFade(Minecraft mc, double cx, double cy, double cz) {
+        net.minecraft.client.Camera cam = mc.gameRenderer.getMainCamera();
+        Vec3 cp = cam.getPosition();
+        org.joml.Vector3f look = cam.getLookVector();
+        double vx = cx - cp.x, vy = cy - cp.y, vz = cz - cp.z;
+        double fwd = vx * look.x + vy * look.y + vz * look.z;
+        if (fwd <= 0.0) return 1F; // atras da camera (posicao de descanso)
+        double px = vx - fwd * look.x, py = vy - fwd * look.y, pz = vz - fwd * look.z;
+        double off = Math.sqrt(px * px + py * py + pz * pz);
+        if (off > 1.3) return 1F; // fora da mira: nao atrapalha a visao
+        float near = smooth((float) ((fwd - 0.4) / 1.4)); // 0 colado, 1 a partir de ~1.8 blocos
+        float side = smooth((float) ((off - 0.5) / 0.8)); // fora do centro da tela volta a ficar opaco
+        float a = 0.15F + 0.85F * near;
+        return Mth.lerp(side, a, 1F);
     }
 
     // ---- coleta de quads ja transformados, agrupados por textura ----

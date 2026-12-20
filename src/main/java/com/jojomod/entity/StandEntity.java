@@ -54,6 +54,7 @@ public class StandEntity extends Entity {
     public int actionAge = 0;
     public float f, fPrev, s, sPrev;            // velocidade do dono: frente / lado (blocos por tick)
     public float walkPhase, walkPhasePrev;
+    public float v, vPrev;                      // velocidade vertical suavizada do dono (blocos por tick)
     public int punchCounter = 0;
     public float cb, cbPrev;                    // transicao suave do modo de combate
     private float prevAttack = 0.0F;
@@ -177,6 +178,8 @@ public class StandEntity extends Entity {
         fPrev = f;
         sPrev = s;
         walkPhasePrev = walkPhase;
+        vPrev = v;
+        v += ((float) (owner.getY() - owner.yo) - v) * 0.35F;
 
         double dx = owner.getX() - owner.xo;
         double dz = owner.getZ() - owner.zo;
