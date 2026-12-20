@@ -99,7 +99,6 @@ public class PlayerEvents {
             } else if (t % 40 == 0 && en < 100) {
                 d.hamonEnergy = en + 1;
             }
-            HamonAbilities.waterTick(p, lvl);
         }
 
         // ---- Vampiro ----

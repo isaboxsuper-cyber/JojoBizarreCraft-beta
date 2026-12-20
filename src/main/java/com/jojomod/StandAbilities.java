@@ -493,11 +493,51 @@ public final class StandAbilities {
             if (!ready(p, key, 60)) return;
             FallingBlockEntity fb = FallingBlockEntity.fall(lvl, pos, st);
             fb.setPos(from.x, from.y - 0.5, from.z);
-            fb.setDeltaMovement(look.scale(1.7).add(0, 0.1, 0));
+            fb.setNoGravity(true);
+            fb.setDeltaMovement(look.scale(1.7));
             fb.hurtMarked = true;
-            fb.setHurtsEntities(4.0F, 40);
-            flightDamage(p, fb, 10.0F, 30);
+            blockFlight(p, fb, st, 10.0F, 24);
         }
+    }
+
+    /**
+     * Bloco agarrado: voa em linha reta e SEMPRE se estilhaca ao tocar um alvo ou uma parede/chao
+     * (antes, as vezes se colocava de volta e as vezes quebrava/empurrava, conforme o terreno).
+     */
+    private static void blockFlight(ServerPlayer p, FallingBlockEntity fb, BlockState st, float dmg, int ticksLeft) {
+        Scheduler.later(1, () -> {
+            if (!fb.isAlive()) return;
+            ServerLevel lvl = (ServerLevel) fb.level();
+            Vec3 pos = fb.position();
+            Vec3 vel = fb.getDeltaMovement();
+            LivingEntity target = null;
+            for (LivingEntity e : lvl.getEntitiesOfClass(LivingEntity.class, fb.getBoundingBox().inflate(0.7),
+                    x -> x != p && x.isAlive())) { target = e; break; }
+            boolean wall = false;
+            if (vel.lengthSqr() > 0.01) {
+                BlockHitResult hr = lvl.clip(new net.minecraft.world.level.ClipContext(pos.add(0, 0.5, 0),
+                        pos.add(0, 0.5, 0).add(vel.scale(2.0)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE, fb));
+                wall = hr.getType() != HitResult.Type.MISS;
+            } else {
+                wall = true;
+            }
+            if (target != null) {
+                target.invulnerableTime = 0;
+                hit(p, target, dmg);
+                target.knockback(1.0, p.getX() - target.getX(), p.getZ() - target.getZ());
+            }
+            if (target != null || wall || ticksLeft <= 0) {
+                BlockPos bp = BlockPos.containing(pos.x, pos.y + 0.5, pos.z);
+                fb.discard();
+                lvl.levelEvent(2001, bp, net.minecraft.world.level.block.Block.getId(st));
+                net.minecraft.world.level.block.Block.dropResources(st, lvl, bp);
+                return;
+            }
+            fb.setDeltaMovement(vel);
+            fb.hurtMarked = true;
+            blockFlight(p, fb, st, dmg, ticksLeft - 1);
+        });
     }
 
     /** Dano ao tocar em um alvo enquanto o objeto arremessado voa. */

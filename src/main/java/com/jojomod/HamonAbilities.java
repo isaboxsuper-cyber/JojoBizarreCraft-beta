@@ -3,10 +3,6 @@ package com.jojomod;
 import com.jojomod.data.JojoData;
 import com.jojomod.util.Combat;
 import com.jojomod.util.Cooldowns;
-import com.jojomod.util.Scheduler;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,9 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 public final class HamonAbilities {
-    /** Jogador -> tick ate o qual pode andar sobre a agua. */
-    public static final Map<UUID, Long> WATER_WALK = new HashMap<>();
-
     private HamonAbilities() {}
 
     public static String bar(int energy) {
@@ -109,35 +102,10 @@ public final class HamonAbilities {
                 pay(p, d, 20);
                 Combat.shout(p, "hamon.water_walk");
                 StandSounds.hamon(p);
-                WATER_WALK.put(p.getUUID(), Scheduler.now() + 600);
+                p.addEffect(new MobEffectInstance(ModEffects.WATER_WALK, 600, 0, false, true, true));
                 Combat.chat(p, "water_walk_on");
             }
             default -> { }
-        }
-    }
-
-    /** Anda sobre a agua enquanto o efeito estiver ativo (chamado todo tick). */
-    public static void waterTick(ServerPlayer p, ServerLevel lvl) {
-        Long until = WATER_WALK.get(p.getUUID());
-        if (until == null) return;
-        if (until <= Scheduler.now()) {
-            WATER_WALK.remove(p.getUUID());
-            Combat.msg(p, "water_walk_off");
-            return;
-        }
-        if (p.isShiftKeyDown()) return;
-        net.minecraft.core.BlockPos feet = p.blockPosition();
-        boolean inWater = lvl.getFluidState(feet).is(net.minecraft.tags.FluidTags.WATER);
-        boolean onSurface = !inWater && lvl.getFluidState(feet.below()).is(net.minecraft.tags.FluidTags.WATER);
-        net.minecraft.world.phys.Vec3 v = p.getDeltaMovement();
-        if (inWater) {
-            p.setDeltaMovement(v.x, 0.18, v.z);
-            p.hurtMarked = true;
-            p.fallDistance = 0;
-        } else if (onSurface && v.y < 0) {
-            p.setDeltaMovement(v.x, 0, v.z);
-            p.hurtMarked = true;
-            p.fallDistance = 0;
         }
     }
 }
