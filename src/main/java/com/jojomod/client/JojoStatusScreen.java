@@ -108,9 +108,11 @@ public class JojoStatusScreen extends Screen {
                 int bx = rx + 90;
                 int lv = s.stats().get(i);
                 for (int k = 0; k < Stands.MAX_STAT; k++) {
-                    g.fill(bx + k * 22, yy + 1, bx + k * 22 + 20, yy + 9, k < lv ? 0xFF8E44AD : 0xFF2A2A38);
+                    int cp = Stands.cap(s.stand(), i);
+                    g.fill(bx + k * 22, yy + 1, bx + k * 22 + 20, yy + 9, k < lv ? 0xFF8E44AD : k < cp ? 0xFF2A2A38 : 0xFF121218);
                 }
-                g.drawString(font, lv + "/" + Stands.MAX_STAT, bx + Stands.MAX_STAT * 22 + 4, yy, 0xFFD700, false);
+                int cp = Stands.cap(s.stand(), i);
+                g.drawString(font, lv + "/" + cp + "  " + Stands.grade(cp), bx + Stands.MAX_STAT * 22 + 4, yy, 0xFFD700, false);
             }
         } else {
             renderGear(g, mx, my, rx, py, ph, s);
@@ -305,6 +307,13 @@ public class JojoStatusScreen extends Screen {
                         ring == Stands.MAX_STAT ? 0xFFFFFFFF : 0x44FFFFFF);
             }
         }
+        // contorno da nota canonica do Stand (limite de evolucao)
+        for (int i = 0; i < 6; i++) {
+            int j = (i + 1) % 6;
+            double fi = Stands.cap(s.stand(), i) / (double) Stands.MAX_STAT;
+            double fj = Stands.cap(s.stand(), j) / (double) Stands.MAX_STAT;
+            drawLine(g, cx + (px[i] - cx) * fi, cy + (py[i] - cy) * fi, cx + (px[j] - cx) * fj, cy + (py[j] - cy) * fj, 0xFFFFAA33);
+        }
         for (int i = 0; i < 6; i++) {
             drawLine(g, cx, cy, px[i], py[i], 0x66FFFFFF);
             Component name = Component.translatable("stat.jojomod." + Stands.STAT_KEYS[i]);
@@ -312,7 +321,7 @@ public class JojoStatusScreen extends Screen {
             double lx = cx + (px[i] - cx) * 1.3;
             double ly = cy + (py[i] - cy) * 1.28;
             g.drawString(font, name, (int) lx - tw / 2, (int) ly - 8, 0xFFFFFF, false);
-            String lv = "Lv " + s.stats().get(i);
+            String lv = s.stats().get(i) + "/" + Stands.grade(Stands.cap(s.stand(), i));
             g.drawString(font, lv, (int) lx - font.width(lv) / 2, (int) ly + 2, 0xFFD700, false);
         }
     }
@@ -371,7 +380,8 @@ public class JojoStatusScreen extends Screen {
     private int costOf(SyncPayload s, Node n) {
         if (n.slot().startsWith("stat")) {
             int lvl = s.stats().get(Integer.parseInt(n.slot().substring(4)));
-            return lvl >= Stands.MAX_STAT ? -1 : Stands.statCost(lvl);
+            int si = Integer.parseInt(n.slot().substring(4));
+            return lvl >= Stands.cap(s.stand(), si) ? -1 : Stands.statCost(lvl);
         }
         return Stands.unlockCost(s.stand(), n.slot());
     }
@@ -405,7 +415,11 @@ public class JojoStatusScreen extends Screen {
             List<FormattedCharSequence> lines = font.split(Component.translatable(n.nameKey()), n.w() - 8);
             for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), n.x() + 4, n.y() + 4 + i * 11, 0xFFFFFF, false);
             String sub;
-            if (stat) sub = cost < 0 ? "MAX" : "Lv" + s.stats().get(Integer.parseInt(n.slot().substring(4))) + " | " + cost;
+            if (stat) {
+                int si = Integer.parseInt(n.slot().substring(4));
+                int cp = Stands.cap(s.stand(), si);
+                sub = cost < 0 ? "MAX " + Stands.grade(cp) : "Lv" + s.stats().get(si) + "/" + Stands.grade(cp) + " | " + cost;
+            }
             else if (unlocked || free) sub = "OK";
             else sub = cost + " XP";
             g.drawString(font, sub, n.x() + 4, n.y() + n.h() - 13, afford || unlocked || free ? 0xAAFFAA : 0xFF8888, false);

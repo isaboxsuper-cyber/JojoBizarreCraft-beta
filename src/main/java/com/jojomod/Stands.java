@@ -27,6 +27,32 @@ public final class Stands {
 
     public static final String[] STAT_KEYS = {"power", "speed", "range", "durability", "precision", "potential"};
     public static final int MAX_STAT = 5;
+    /** Notas canonicas (anime) de cada Stand: poder, velocidade, alcance, durabilidade, precisao, potencial. A=5 ... E=1. */
+    private static final Map<String, int[]> CAPS = Map.of(
+            "star_platinum", new int[] {5, 5, 3, 5, 5, 5},
+            "the_world", new int[] {5, 5, 3, 5, 4, 4},
+            "crazy_diamond", new int[] {5, 5, 2, 4, 3, 4},
+            "killer_queen", new int[] {5, 4, 3, 4, 4, 3},
+            "gold_experience", new int[] {3, 5, 3, 3, 3, 5},
+            "magicians_red", new int[] {4, 4, 4, 4, 2, 3});
+
+    /** Nivel maximo de um atributo para o Stand (a nota canonica dele). */
+    public static int cap(String stand, int idx) {
+        int[] c = CAPS.get(stand);
+        return c == null || idx < 0 || idx >= c.length ? MAX_STAT : c[idx];
+    }
+
+    public static String grade(int level) {
+        return switch (Math.min(MAX_STAT, level)) {
+            case 5 -> "A";
+            case 4 -> "B";
+            case 3 -> "C";
+            case 2 -> "D";
+            case 1 -> "E";
+            default -> "-";
+        };
+    }
+
     private static final int[] COMBAT_COSTS = {0, 100, 250, 500, 1000, 1500};
 
     private Stands() {}
@@ -178,8 +204,8 @@ public final class Stands {
         } else if (node.charAt(0) == 's') {
             if (idx < 0 || idx >= STAT_KEYS.length) return;
             int lvl = d.stat(idx);
-            if (lvl >= MAX_STAT) {
-                Combat.msg(p, "stat_max");
+            if (lvl >= cap(d.stand, idx)) {
+                Combat.msg(p, "stat_cap", grade(cap(d.stand, idx)));
                 return;
             }
             int cost = statCost(lvl);

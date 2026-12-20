@@ -148,6 +148,7 @@
   "gui.jojomod.gear_help": "Click an item in your inventory to equip it; click a slot to take it back. Tools wear out.",
   "gui.jojomod.gear_inventory": "Inventory",
   "msg.jojomod.gear_invalid": "That item does not fit in the Stand slots.",
+  "msg.jojomod.stat_cap": "§7This Stand's canonical grade caps this stat (%s).",
   "gui.jojomod.tab_info": "Info",
   "gui.jojomod.tab_tree": "Stand Skill Tree",
   "gui.jojomod.section_stand": "--- STAND ---",

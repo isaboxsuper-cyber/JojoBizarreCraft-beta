@@ -148,6 +148,7 @@
   "gui.jojomod.gear_help": "Clica num item do inventário para equipar; clica num slot para retirar. As ferramentas desgastam-se.",
   "gui.jojomod.gear_inventory": "Inventário",
   "msg.jojomod.gear_invalid": "Esse item não cabe nos slots do Stand.",
+  "msg.jojomod.stat_cap": "§7A nota canónica deste Stand limita este atributo (%s).",
   "gui.jojomod.tab_info": "Info",
   "gui.jojomod.tab_tree": "Árvore do Stand",
   "gui.jojomod.section_stand": "--- STAND ---",
