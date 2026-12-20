@@ -74,7 +74,7 @@ public final class PilotAI {
             double yr = Math.toRadians(p.getYRot());
             Vec3 fwd = new Vec3(-Math.sin(yr), 0, Math.cos(yr));
             Vec3 right = new Vec3(-Math.cos(yr), 0, -Math.sin(yr));
-            goal = op.add(right.scale(1.6)).add(fwd.scale(-0.6)).add(0, 2.0, 0);
+            goal = st.sentinel != null ? st.sentinel : op.add(right.scale(1.6)).add(fwd.scale(-0.6)).add(0, 2.0, 0);
         }
         Vec3 off = goal.subtract(op);
         if (off.length() > leash) goal = op.add(off.normalize().scale(leash));
@@ -97,6 +97,72 @@ public final class PilotAI {
         lvl.sendParticles(ParticleTypes.FLAME, st.getX(), st.getY() + 1.0, st.getZ(), 2, 0.25, 0.4, 0.25, 0.01);
 
         if (tg != null && st.aiCd <= 0 && st.tickCount % 2 == 0) attack(st, p, d, lvl, tg, marked);
+        if (st.tickCount % 20 == 0) {
+            if (st.sentinel != null) sentinelWatch(st, p, lvl);
+            if (tg == null) cookNearby(st, lvl);
+        }
+    }
+
+    /** Sentinela: avisa o dono (e destaca o mob) quando um hostil novo entra perto do ponto de vigia. */
+    private static void sentinelWatch(StandEntity st, ServerPlayer p, ServerLevel lvl) {
+        java.util.Set<java.util.UUID> now = new java.util.HashSet<>();
+        for (LivingEntity e : lvl.getEntitiesOfClass(LivingEntity.class, st.getBoundingBox().inflate(24.0),
+                x -> x.isAlive() && x instanceof Enemy)) {
+            now.add(e.getUUID());
+            if (st.warned.add(e.getUUID())) {
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 120, 0, false, false));
+                Combat.msg(p, "pilot_warn", e.getDisplayName());
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
+            }
+        }
+        st.warned.retainAll(now);
+    }
+
+    /** Cozinha itens no chao perto do Stand quando ele esta ocioso. */
+    private static void cookNearby(StandEntity st, ServerLevel lvl) {
+        for (net.minecraft.world.entity.item.ItemEntity ie : lvl.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                st.getBoundingBox().inflate(6.0))) {
+            net.minecraft.world.item.Item c = com.jojomod.StandAbilities.cookedOf(ie.getItem().getItem());
+            if (c == null) continue;
+            ie.setItem(new net.minecraft.world.item.ItemStack(c, ie.getItem().getCount()));
+            lvl.sendParticles(ParticleTypes.FLAME, ie.getX(), ie.getY() + 0.2, ie.getZ(), 8, 0.2, 0.2, 0.2, 0.02);
+            lvl.playSound(null, ie.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.2F);
+        }
+    }
+
+    /** Acende o bloco mirado: TNT, fogueira, vela ou fogo na face. O Stand precisa estar perto do bloco. */
+    public static void ignite(StandEntity st, ServerPlayer p, net.minecraft.world.phys.BlockHitResult hr) {
+        ServerLevel lvl = (ServerLevel) st.level();
+        net.minecraft.core.BlockPos pos = hr.getBlockPos();
+        if (st.position().distanceTo(Vec3.atCenterOf(pos)) > 24.0) {
+            Combat.msg(p, "pilot_far");
+            return;
+        }
+        net.minecraft.world.level.block.state.BlockState bs = lvl.getBlockState(pos);
+        boolean ok = false;
+        if (bs.getBlock() instanceof net.minecraft.world.level.block.TntBlock) {
+            bs.getBlock().onCaughtFire(bs, lvl, pos, hr.getDirection(), p);
+            if (lvl.getBlockState(pos).is(bs.getBlock())) lvl.removeBlock(pos, false);
+            ok = true;
+        } else if (bs.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+                && !bs.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
+                && !(bs.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
+                && bs.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED))) {
+            lvl.setBlock(pos, bs.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true), 11);
+            ok = true;
+        } else {
+            net.minecraft.core.BlockPos fp = pos.relative(hr.getDirection());
+            if (lvl.getBlockState(fp).isAir()
+                    && net.minecraft.world.level.block.BaseFireBlock.canBePlacedAt(lvl, fp, hr.getDirection())) {
+                lvl.setBlock(fp, net.minecraft.world.level.block.BaseFireBlock.getState(lvl, fp), 11);
+                ok = true;
+            }
+        }
+        if (ok) {
+            Vec3 c = Vec3.atCenterOf(pos);
+            lvl.sendParticles(ParticleTypes.FLAME, c.x, c.y + 0.6, c.z, 12, 0.2, 0.3, 0.2, 0.02);
+            lvl.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        }
     }
 
     private static boolean unlocked(JojoData d, String slot) {

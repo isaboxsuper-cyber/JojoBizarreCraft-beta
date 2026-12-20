@@ -30,13 +30,18 @@ public class ClientGameBus {
 
     private static boolean blockSent = false;
 
+    private static boolean mcShift() {
+        Minecraft m = Minecraft.getInstance();
+        return m.player != null && m.player.isShiftKeyDown();
+    }
+
     /** No modo de combate com Stand, o botao direito serve para bloquear (nao usa item/bloco). */
     @SubscribeEvent
     public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
         if (event.isUseItem() && ClientState.sync.combat() && ClientState.sync.standActive()) {
             event.setCanceled(true);
             event.setSwingHand(false);
-            PacketDistributor.sendToServer(new ActionPayload(8, "")); // modo piloto: marcar alvo
+            PacketDistributor.sendToServer(new ActionPayload(8, mcShift() ? "s" : "")); // modo piloto: marcar alvo
         }
     }
 

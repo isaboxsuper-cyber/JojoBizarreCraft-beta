@@ -372,6 +372,54 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         }
     }
 
+    /** Tem modelo para mostrar na tela de status? */
+    public static boolean hasPreview(String standId) {
+        return model(standId) != null;
+    }
+
+    /** Desenha o Stand em uma tela (GUI): (cx, cy) = pes do Stand, size = pixels por bloco. */
+    public static void renderPreview(net.minecraft.client.gui.GuiGraphics g, String standId, int cx, int cy, float size, float yaw) {
+        BbModel m = model(standId);
+        if (m == null) return;
+        Pose pose = new Pose();
+        pose.set("waist", -10F, 0F, 0F);
+        pose.set("right_arm", 52F, 16F, 6F);
+        pose.set("left_arm", 52F, -16F, -6F);
+        pose.set("right_leg", -12F, 0F, 8F);
+        pose.set("left_leg", -12F, 0F, -8F);
+
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(cx, cy, 150.0);
+        ps.scale(size, size, -size);
+        ps.mulPose(Axis.ZP.rotationDegrees(180F));
+        ps.mulPose(Axis.YP.rotationDegrees(180F - yaw));
+        float sc = MODEL_SCALE / 16F;
+        ps.scale(sc, sc, sc);
+
+        Sink sink = new Sink(m.textureCount);
+        collectNode(m.root, ps, pose.rot, sink, 1F, false);
+        ps.popPose();
+
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        MultiBufferSource.BufferSource buffers = g.bufferSource();
+        for (int ti = 0; ti < sink.batches.length; ti++) {
+            List<float[]> b = sink.batches[ti];
+            if (b.isEmpty()) continue;
+            VertexConsumer vc = buffers.getBuffer(RenderType.entityTranslucent(tex(standId, ti)));
+            for (float[] v : b) {
+                vc.addVertex(v[0], v[1], v[2])
+                        .setColor(1F, 1F, 1F, 1F)
+                        .setUv(v[3], v[4])
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(15728880)
+                        .setNormal(v[5], v[6], v[7]);
+            }
+        }
+        g.flush();
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+    }
+
     /** 1.0 = opaco; cai ate ~0.15 quando o corpo do Stand esta colado na frente da camera. */
     private static float firstPersonFade(Minecraft mc, double cx, double cy, double cz) {
         net.minecraft.client.Camera cam = mc.gameRenderer.getMainCamera();
@@ -404,7 +452,7 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         return new Quaternionf().rotationXYZ(x * DEG, y * DEG, z * DEG);
     }
 
-    private void collectNode(BbModel.Node n, PoseStack ps, Map<String, float[]> anim, Sink sink, float alpha, boolean armsOnly) {
+    private static void collectNode(BbModel.Node n, PoseStack ps, Map<String, float[]> anim, Sink sink, float alpha, boolean armsOnly) {
         ps.pushPose();
         ps.translate(n.ox, n.oy, n.oz);
         float[] a = anim.get(n.key);
@@ -419,7 +467,7 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         ps.popPose();
     }
 
-    private void collectElement(BbModel.Element el, PoseStack ps, Sink sink, float alpha) {
+    private static void collectElement(BbModel.Element el, PoseStack ps, Sink sink, float alpha) {
         ps.pushPose();
         ps.translate(el.ox, el.oy, el.oz);
         if (el.rx != 0F || el.ry != 0F || el.rz != 0F) ps.mulPose(rot(el.rx, el.ry, el.rz));

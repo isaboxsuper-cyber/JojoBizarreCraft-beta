@@ -19,6 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Tela de status (J): aba Info + aba Arvore de habilidades do Stand. Layout espacado e grande. */
 public class JojoStatusScreen extends Screen {
     private int tab = 0;
+    private float previewYaw = 150F;
     private int left, top, W, H;
 
     private record Node(String id, String slot, String nameKey, String descKey, int x, int y, int w, int h) {}
@@ -39,6 +40,8 @@ public class JojoStatusScreen extends Screen {
                 .bounds(left + 116, top - 26, 150, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.jojomod.tab_vampire"), b -> tab = 2)
                 .bounds(left + 272, top - 26, 150, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("gui.jojomod.tab_stand"), b -> tab = 3)
+                .bounds(left + 428, top - 26, 110, 20).build());
     }
 
     @Override
@@ -62,7 +65,129 @@ public class JojoStatusScreen extends Screen {
         g.fill(left, top, left + W, top + H, 0xF0121220);
         if (tab == 0) renderInfo(g);
         else if (tab == 1) renderTree(g, mx, my);
+        else if (tab == 3) renderStandTab(g, mx, my);
         else renderVampireTree(g, mx, my);
+    }
+
+    // ---------- aba Stand (estilo tela de inventario) ----------
+    private void renderStandTab(GuiGraphics g, int mx, int my) {
+        SyncPayload s = ClientState.sync;
+        if (s.stand().isEmpty()) {
+            g.drawCenteredString(font, Component.translatable("gui.jojomod.no_stand"), left + W / 2, top + H / 2, 0x999999);
+            return;
+        }
+        // painel do Stand (como o do jogador no inventario)
+        int[] L0 = standLayout();
+        int px = L0[0], py = L0[1], pw = L0[2], ph = L0[3];
+        g.fill(px - 1, py - 1, px + pw + 1, py + ph + 1, 0xFF3A3A4A);
+        g.fill(px, py, px + pw, py + ph, 0xFF0B0B14);
+        g.drawCenteredString(font, Component.translatable("stand.jojomod." + s.stand()), px + pw / 2, py + 6, 0xFFFFFF);
+        int level = 1 + Integer.bitCount(s.unlocks());
+        g.drawCenteredString(font, Component.translatable("gui.jojomod.level", level), px + pw / 2, py + 18, 0xCCCCCC);
+        if (StandRenderer.hasPreview(s.stand())) {
+            float size = Math.min(ph - 70, pw * 1.1F) / 1.9F;
+            StandRenderer.renderPreview(g, s.stand(), px + pw / 2, py + ph - 26, size, previewYaw);
+            g.drawCenteredString(font, Component.translatable("gui.jojomod.preview_help"), px + pw / 2, py + ph - 12, 0x777777);
+        } else {
+            g.drawCenteredString(font, Component.translatable("gui.jojomod.no_model"), px + pw / 2, py + ph / 2, 0x777777);
+        }
+
+        int rx = px + pw + 24;
+        int rw = left + W - 16 - rx;
+        // seletor de visao: Atributos | Equipamento
+        drawToggle(g, rx, py + 2, 90, "gui.jojomod.view_stats", standView == 0, mx, my);
+        drawToggle(g, rx + 96, py + 2, 100, "gui.jojomod.view_gear", standView == 1, mx, my);
+        if (standView == 0) {
+            int r = Math.max(30, Math.min(58, Math.min(rw / 2 - 50, (ph - 110) / 2)));
+            drawHexagon(g, rx + rw / 2, py + 26 + r + 18, r, s);
+            int by = py + 26 + 2 * r + 52;
+            for (int i = 0; i < 6; i++) {
+                int yy = by + i * 13;
+                if (yy + 10 > py + ph) break;
+                g.drawString(font, Component.translatable("stat.jojomod." + Stands.STAT_KEYS[i]), rx, yy, 0xDDDDDD, false);
+                int bx = rx + 90;
+                int lv = s.stats().get(i);
+                for (int k = 0; k < Stands.MAX_STAT; k++) {
+                    g.fill(bx + k * 22, yy + 1, bx + k * 22 + 20, yy + 9, k < lv ? 0xFF8E44AD : 0xFF2A2A38);
+                }
+                g.drawString(font, lv + "/" + Stands.MAX_STAT, bx + Stands.MAX_STAT * 22 + 4, yy, 0xFFD700, false);
+            }
+        } else {
+            renderGear(g, mx, my, rx, py, ph, s);
+        }
+    }
+
+    private int standView = 0;
+
+    private void drawToggle(GuiGraphics g, int x, int y, int w, String key, boolean on, int mx, int my) {
+        boolean hov = mx >= x && mx < x + w && my >= y && my < y + 14;
+        g.fill(x, y, x + w, y + 14, on ? 0xFF8E44AD : hov ? 0xFF3A3A50 : 0xFF22222E);
+        g.drawCenteredString(font, Component.translatable(key), x + w / 2, y + 3, 0xFFFFFF);
+    }
+
+    // posicoes do inventario do Stand e do inventario do jogador (usadas para desenhar e clicar)
+    private int[] gearSlot(int rx, int py, int i) { return new int[] {rx + i * 46, py + 36}; }
+
+    private int[] invSlot(int rx, int py, int ph, int idx) {
+        int base = py + ph - 90;
+        if (idx < 9) return new int[] {rx + idx * 18, base + 3 * 18 + 6};
+        int r = (idx - 9) / 9, c = (idx - 9) % 9;
+        return new int[] {rx + c * 18, base + r * 18};
+    }
+
+    private int[] standLayout() {
+        int px = left + 16, py = top + 16, pw = Math.min(190, W / 3), ph = H - 32;
+        return new int[] {px, py, pw, ph, px + pw + 24};
+    }
+
+    private void renderGear(GuiGraphics g, int mx, int my, int rx, int py, int ph, SyncPayload s) {
+        List<net.minecraft.world.item.ItemStack> gear = com.jojomod.data.StandGear.fromSync(s.gear());
+        net.minecraft.world.item.ItemStack tip = net.minecraft.world.item.ItemStack.EMPTY;
+        g.drawString(font, Component.translatable("gui.jojomod.gear_title"), rx, py + 22, 0xFFD700, false);
+        for (int i = 0; i < com.jojomod.data.StandGear.SLOTS; i++) {
+            int[] p = gearSlot(rx, py, i);
+            g.fill(p[0] - 1, p[1] - 1, p[0] + 19, p[1] + 19, 0xFF55557A);
+            g.fill(p[0], p[1], p[0] + 18, p[1] + 18, 0xFF161622);
+            g.drawString(font, Component.translatable("gui.jojomod.gear_slot" + i), p[0], p[1] + 22, 0x999999, false);
+            net.minecraft.world.item.ItemStack st = gear.get(i);
+            if (!st.isEmpty()) {
+                g.renderItem(st, p[0] + 1, p[1] + 1);
+                g.renderItemDecorations(font, st, p[0] + 1, p[1] + 1);
+                if (mx >= p[0] && mx < p[0] + 18 && my >= p[1] && my < p[1] + 18) tip = st;
+            }
+        }
+        double dmg = com.jojomod.data.StandGear.extraDamage(gear);
+        float spd = com.jojomod.data.StandGear.maxTierSpeed(gear);
+        int ty = py + 36 + 44;
+        g.drawString(font, Component.translatable("gui.jojomod.gear_damage", String.format("%.1f", dmg)), rx, ty, 0xFF8888, false);
+        g.drawString(font, Component.translatable("gui.jojomod.gear_speed", String.format("%.1f", spd)), rx, ty + 12, 0x88CCFF, false);
+        g.drawString(font, Component.translatable("gui.jojomod.gear_help"), rx, ty + 26, 0x777777, false);
+
+        net.minecraft.world.entity.player.Inventory inv = minecraft.player.getInventory();
+        int[] first = invSlot(rx, py, ph, 9);
+        g.drawString(font, Component.translatable("gui.jojomod.gear_inventory"), rx, first[1] - 12, 0xDDDDDD, false);
+        for (int idx = 0; idx < 36; idx++) {
+            int[] p = invSlot(rx, py, ph, idx);
+            net.minecraft.world.item.ItemStack st = inv.items.get(idx);
+            boolean ok = false;
+            for (int k = 0; k < com.jojomod.data.StandGear.SLOTS; k++) ok |= com.jojomod.data.StandGear.accepts(k, st);
+            g.fill(p[0], p[1], p[0] + 17, p[1] + 17, ok ? 0xFF1F4A2A : 0xFF1A1A26);
+            if (!st.isEmpty()) {
+                g.renderItem(st, p[0], p[1]);
+                g.renderItemDecorations(font, st, p[0], p[1]);
+                if (mx >= p[0] && mx < p[0] + 17 && my >= p[1] && my < p[1] + 17) tip = st;
+            }
+        }
+        if (!tip.isEmpty()) g.renderTooltip(font, tip, mx, my);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (tab == 3 && button == 0) {
+            previewYaw += (float) dx * 1.5F;
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
     }
 
     // ---------- util de texto ----------
@@ -349,6 +474,30 @@ public class JojoStatusScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (tab == 3 && button == 0 && !ClientState.sync.stand().isEmpty()) {
+            int[] L = standLayout();
+            int rx = L[4], py = L[1], ph = L[3];
+            if (my >= py + 2 && my < py + 16) {
+                if (mx >= rx && mx < rx + 90) { standView = 0; return true; }
+                if (mx >= rx + 96 && mx < rx + 196) { standView = 1; return true; }
+            }
+            if (standView == 1) {
+                for (int i = 0; i < com.jojomod.data.StandGear.SLOTS; i++) {
+                    int[] p = gearSlot(rx, py, i);
+                    if (mx >= p[0] && mx < p[0] + 18 && my >= p[1] && my < p[1] + 18) {
+                        PacketDistributor.sendToServer(new ActionPayload(10, String.valueOf(i)));
+                        return true;
+                    }
+                }
+                for (int idx = 0; idx < 36; idx++) {
+                    int[] p = invSlot(rx, py, ph, idx);
+                    if (mx >= p[0] && mx < p[0] + 17 && my >= p[1] && my < p[1] + 17) {
+                        PacketDistributor.sendToServer(new ActionPayload(9, String.valueOf(idx)));
+                        return true;
+                    }
+                }
+            }
+        }
         if (tab == 2 && button == 0 && ClientState.sync.vampire()) {
             for (int i = 0; i < VampireTree.NODES.size(); i++) {
                 int[] b = vampBox(i);

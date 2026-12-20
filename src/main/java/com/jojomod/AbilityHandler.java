@@ -27,7 +27,9 @@ public final class AbilityHandler {
             case 4 -> setHotbar(p, arg);
             case 5 -> toggleCombat(p);
             case 6 -> VampireTree.buy(p, arg);
-            case 8 -> StandManager.mark(p);
+            case 9 -> com.jojomod.data.StandGear.equip(p, p.getData(ModAttachments.GEAR), arg);
+            case 10 -> com.jojomod.data.StandGear.unequip(p, p.getData(ModAttachments.GEAR), arg);
+            case 8 -> StandManager.mark(p, "s".equals(arg));
             case 7 -> StandManager.setBlock(p, "1".equals(arg));
             default -> { }
         }

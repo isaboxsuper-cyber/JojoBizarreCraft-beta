@@ -162,6 +162,8 @@ public class StandEntity extends Entity {
     /** Marca (servidor) do alvo escolhido pelo dono para o Stand piloto atacar. */
     public java.util.UUID markUuid;
     public int aiCd = 0;
+    public net.minecraft.world.phys.Vec3 sentinel;   // ponto de vigia (modo piloto)
+    public final java.util.Set<java.util.UUID> warned = new java.util.HashSet<>();
 
     /** Modo piloto: o Stand age sozinho (ver util/PilotAI). */
     private void remoteTick(Player owner) {

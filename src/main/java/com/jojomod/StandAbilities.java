@@ -696,6 +696,9 @@ public final class StandAbilities {
             Items.SALMON, Items.COOKED_SALMON, Items.POTATO, Items.BAKED_POTATO,
             Items.KELP, Items.DRIED_KELP);
 
+    /** Resultado cozido de um item (ou null). Usado tambem pelo Stand piloto. */
+    public static Item cookedOf(Item i) { return COOKED.get(i); }
+
     private static void cook(ServerPlayer p, String key) {
         if (!ready(p, key, 200)) return;
         int n = 0;

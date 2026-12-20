@@ -72,17 +72,35 @@ public final class StandManager {
         e.play(StandEntity.ACT_PUNCH, 7);
     }
 
-    /** Botao direito em modo piloto: marca a entidade mirada como alvo (ou limpa a marca). */
-    public static void mark(ServerPlayer p) {
+    /**
+     * Botao direito em modo piloto: entidade mirada = marca alvo; bloco mirado = acende (TNT, fogueira, vela, fogo);
+     * ar = limpa a marca. Com Shift: bloco = ponto de vigia (sentinela); ar = limpa a sentinela.
+     */
+    public static void mark(ServerPlayer p, boolean shift) {
         StandEntity e = ACTIVE.get(p.getUUID());
         if (e == null || e.isRemoved() || !e.remote()) return;
+        net.minecraft.world.phys.HitResult hr = p.pick(48.0, 0.0F, false);
+        boolean block = hr.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
+        if (shift) {
+            if (block) {
+                e.sentinel = hr.getLocation().add(0, 1.8, 0);
+                e.warned.clear();
+                com.jojomod.util.Combat.msg(p, "pilot_sentinel_on");
+            } else if (e.sentinel != null) {
+                e.sentinel = null;
+                com.jojomod.util.Combat.msg(p, "pilot_sentinel_off");
+            }
+            return;
+        }
         net.minecraft.world.entity.LivingEntity t = com.jojomod.util.Combat.target(p, 48.0);
-        if (t == null) {
-            if (e.markUuid != null) com.jojomod.util.Combat.msg(p, "pilot_clear");
-            e.markUuid = null;
-        } else {
+        if (t != null) {
             e.markUuid = t.getUUID();
             com.jojomod.util.Combat.msg(p, "pilot_mark", t.getDisplayName());
+        } else if (block) {
+            com.jojomod.util.PilotAI.ignite(e, p, (net.minecraft.world.phys.BlockHitResult) hr);
+        } else if (e.markUuid != null) {
+            e.markUuid = null;
+            com.jojomod.util.Combat.msg(p, "pilot_clear");
         }
     }
 
@@ -106,6 +124,8 @@ public final class StandManager {
         boolean now = !e.remote();
         e.setRemote(now);
         e.markUuid = null;
+        e.sentinel = null;
+        e.warned.clear();
         e.aiCd = 0;
         if (now) e.setBlocking(false);
         if (!now) {

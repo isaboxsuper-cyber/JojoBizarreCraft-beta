@@ -14,7 +14,7 @@ public record SyncPayload(String stand, boolean standActive, int xp, int unlocks
                           boolean hamon, int hamonStage, int hamonProgress, int energy,
                           boolean vampire, boolean aja, int blood, int sunscreenSec, boolean maskOn,
                           List<String> hotbar, boolean combat, int breath, int maxBreath,
-                          int vampXp, int vampUnlocks)
+                          int vampXp, int vampUnlocks, List<String> gear)
         implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<SyncPayload> TYPE =
@@ -25,7 +25,7 @@ public record SyncPayload(String stand, boolean standActive, int xp, int unlocks
 
     public static final SyncPayload EMPTY = new SyncPayload("", false, 0, 0, List.of(0, 0, 0, 0, 0, 0),
             false, 0, -1, 0, false, false, 20, 0, false,
-            List.of("", "", "", "", "", "", "", "", ""), false, 100, 100, 0, 0);
+            List.of("", "", "", "", "", "", "", "", ""), false, 100, 100, 0, 0, List.of("", "", "", ""));
 
     private static void write(FriendlyByteBuf b, SyncPayload p) {
         b.writeUtf(p.stand);
@@ -48,6 +48,7 @@ public record SyncPayload(String stand, boolean standActive, int xp, int unlocks
         b.writeVarInt(p.maxBreath);
         b.writeVarInt(p.vampXp);
         b.writeVarInt(p.vampUnlocks);
+        for (int i = 0; i < 4; i++) b.writeUtf(i < p.gear.size() ? p.gear.get(i) : "");
     }
 
     private static SyncPayload read(FriendlyByteBuf b) {
@@ -73,8 +74,10 @@ public record SyncPayload(String stand, boolean standActive, int xp, int unlocks
         int maxBreath = b.readVarInt();
         int vampXp = b.readVarInt();
         int vampUnlocks = b.readVarInt();
+        List<String> gear = new ArrayList<>();
+        for (int i = 0; i < 4; i++) gear.add(b.readUtf());
         return new SyncPayload(stand, active, xp, unlocks, stats, hamon, stage, progress, energy,
-                vampire, aja, blood, sun, mask, hotbar, combat, breath, maxBreath, vampXp, vampUnlocks);
+                vampire, aja, blood, sun, mask, hotbar, combat, breath, maxBreath, vampXp, vampUnlocks, gear);
     }
 
     @Override
