@@ -28,6 +28,17 @@ public class ClientGameBus {
     private static final ResourceLocation BLOOD_TEX =
             ResourceLocation.fromNamespaceAndPath(JojoMod.MOD_ID, "textures/gui/blood.png");
 
+    private static boolean blockSent = false;
+
+    /** No modo de combate com Stand, o botao direito serve para bloquear (nao usa item/bloco). */
+    @SubscribeEvent
+    public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (event.isUseItem() && ClientState.sync.combat() && ClientState.sync.standActive()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
     // ---------- modo de combate: teclas 1-9 usam as habilidades da hotbar ----------
     @SubscribeEvent
     public static void onClientTickPre(ClientTickEvent.Pre event) {
@@ -47,6 +58,14 @@ public class ClientGameBus {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
+
+        // bloqueio com o Stand: segurar o botao direito no modo de combate
+        boolean wantBlock = mc.screen == null && ClientState.sync.combat() && ClientState.sync.standActive()
+                && mc.options.keyUse.isDown();
+        if (wantBlock != blockSent) {
+            blockSent = wantBlock;
+            PacketDistributor.sendToServer(new ActionPayload(7, wantBlock ? "1" : "0"));
+        }
 
         while (ClientModBus.TOGGLE_STAND.consumeClick()) {
             PacketDistributor.sendToServer(new ActionPayload(0, ""));

@@ -34,6 +34,11 @@ public class StandEntity extends Entity {
     public static final EntityDataAccessor<Boolean> REMOTE =
             SynchedEntityData.defineId(StandEntity.class, EntityDataSerializers.BOOLEAN);
 
+    public static final EntityDataAccessor<Boolean> BLOCKING =
+            SynchedEntityData.defineId(StandEntity.class, EntityDataSerializers.BOOLEAN);
+    public static final EntityDataAccessor<Float> REACH =
+            SynchedEntityData.defineId(StandEntity.class, EntityDataSerializers.FLOAT);
+
     public static final int PHASE_APPEAR = 0;
     public static final int PHASE_NORMAL = 1;
     public static final int PHASE_DISAPPEAR = 2;
@@ -48,6 +53,7 @@ public class StandEntity extends Entity {
     public static final int ACT_BLOCK = 6;
     public static final int ACT_HEAVY = 7;
     public static final int ACT_TIMESTOP = 8;
+    public static final int ACT_PUNCH = 9;
 
     // ----- estado de animacao (cliente) -----
     public int phaseAge = 0;
@@ -56,8 +62,8 @@ public class StandEntity extends Entity {
     public float walkPhase, walkPhasePrev;
     public float v, vPrev;                      // velocidade vertical suavizada do dono (blocos por tick)
     public int punchCounter = 0;
+    public float bk, bkPrev;                    // transicao suave do bloqueio
     public float cb, cbPrev;                    // transicao suave do modo de combate
-    private float prevAttack = 0.0F;
 
     public StandEntity(EntityType<? extends StandEntity> type, Level level) {
         super(type, level);
@@ -74,13 +80,15 @@ public class StandEntity extends Entity {
         builder.define(ACTION_SEQ, 0);
         builder.define(COMBAT, false);
         builder.define(REMOTE, false);
+        builder.define(BLOCKING, false);
+        builder.define(REACH, 2.0F);
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (PHASE.equals(key)) phaseAge = 0;
-        if (ACTION_SEQ.equals(key)) actionAge = 0;
+        if (ACTION_SEQ.equals(key)) { actionAge = 0; punchCounter++; }
     }
 
     // ----- acessores -----
@@ -92,6 +100,10 @@ public class StandEntity extends Entity {
 
     public boolean combat() { return entityData.get(COMBAT); }
     public boolean remote() { return entityData.get(REMOTE); }
+    public boolean blocking() { return entityData.get(BLOCKING); }
+    public float reach() { return entityData.get(REACH); }
+    public void setBlocking(boolean v) { if (blocking() != v) entityData.set(BLOCKING, v); }
+    public void setReach(float r) { entityData.set(REACH, r); }
     public void setCombat(boolean v) { if (combat() != v) entityData.set(COMBAT, v); }
     public void setRemote(boolean v) { if (remote() != v) entityData.set(REMOTE, v); }
 
@@ -141,6 +153,10 @@ public class StandEntity extends Entity {
             return;
         }
         if (action() != ACT_NONE && actionAge >= actionTicks()) entityData.set(ACTION, ACT_NONE);
+        if (blocking()) {
+            com.jojomod.data.JojoData od = owner.getData(com.jojomod.ModAttachments.JOJO);
+            if (!od.combat || remote() || action() != ACT_NONE && action() != ACT_BLOCK && action() != ACT_PUNCH) setBlocking(false);
+        }
     }
 
     /** Voo livre: o Stand segue a mira do dono (ate o limite de distancia) e queima o que tocar. */
@@ -173,6 +189,8 @@ public class StandEntity extends Entity {
     private void clientTick() {
         Player owner = ownerPlayer();
         if (owner == null) return;
+        bkPrev = bk;
+        bk += ((blocking() ? 1F : 0F) - bk) * 0.4F;
         cbPrev = cb;
         cb += ((combat() ? 1F : 0F) - cb) * 0.25F;
         fPrev = f;
@@ -192,9 +210,6 @@ public class StandEntity extends Entity {
         s += (ns - s) * 0.35F;
         walkPhase += (float) Math.sqrt(f * f + s * s) * 4.2F;
 
-        float atk = owner.getAttackAnim(0.0F);
-        if (atk > 0.0F && prevAttack == 0.0F) punchCounter++;
-        prevAttack = atk;
     }
 
     // ----- comportamento fisico: nenhum -----

@@ -27,6 +27,7 @@ public final class AbilityHandler {
             case 4 -> setHotbar(p, arg);
             case 5 -> toggleCombat(p);
             case 6 -> VampireTree.buy(p, arg);
+            case 7 -> StandManager.setBlock(p, "1".equals(arg));
             default -> { }
         }
     }
@@ -56,6 +57,7 @@ public final class AbilityHandler {
             return;
         }
         d.combat = !d.combat;
+        if (!d.combat) StandManager.setBlock(p, false);
         Combat.msg(p, d.combat ? "combat_on" : "combat_off");
     }
 

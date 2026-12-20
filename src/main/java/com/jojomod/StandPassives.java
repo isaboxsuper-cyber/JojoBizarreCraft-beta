@@ -68,6 +68,26 @@ public final class StandPassives {
         DamageSource src = e.getSource();
         ServerLevel lvl = (ServerLevel) victim.level();
 
+        // bloqueio com o Stand (botao direito no modo de combate): como um escudo, so contra golpes vindos da frente
+        com.jojomod.entity.StandEntity bs = StandManager.of(victim);
+        if (bs != null && !bs.isRemoved() && bs.blocking()
+                && !src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !src.is(DamageTypeTags.BYPASSES_SHIELD)) {
+            net.minecraft.world.phys.Vec3 from = src.getSourcePosition();
+            if (from != null) {
+                net.minecraft.world.phys.Vec3 look = victim.getViewVector(1.0F);
+                net.minecraft.world.phys.Vec3 to = from.subtract(victim.position());
+                net.minecraft.world.phys.Vec3 h = new net.minecraft.world.phys.Vec3(to.x, 0, to.z);
+                if (h.lengthSqr() < 1.0E-4 || h.normalize().dot(new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize()) > 0.0) {
+                    e.setAmount(e.getAmount() * 0.3F);
+                    lvl.playSound(null, victim.blockPosition(), net.minecraft.sounds.SoundEvents.SHIELD_BLOCK,
+                            net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.9F + lvl.random.nextFloat() * 0.2F);
+                    net.minecraft.world.phys.Vec3 fp = victim.getEyePosition().add(look.scale(1.2));
+                    lvl.sendParticles(ParticleTypes.CRIT, fp.x, fp.y - 0.3, fp.z, 8, 0.3, 0.3, 0.3, 0.1);
+                    if (e.getAmount() <= 0.0F) { e.setCanceled(true); return; }
+                }
+            }
+        }
+
         float f = Stands.durabilityFactor(victim);
         if (f < 1.0F) e.setAmount(e.getAmount() * f);
 

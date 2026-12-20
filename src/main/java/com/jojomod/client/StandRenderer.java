@@ -56,6 +56,7 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
     private static final class Pose {
         final Map<String, float[]> rot = new HashMap<>();
         float dist, lateral, yOff, alpha = 1F, scale = 1F, yawBlend;
+        float lookBlend = 0F, lookReach = 0F; // posicao na direcao do olhar (soco / bloqueio)
         boolean ghostArms = false;
         float ghostTime = 0F;
         boolean remote = false;
@@ -144,14 +145,16 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         float frontDist = 2.0F;
         float frontUp = p.yOff;
 
-        // ----- bate junto com o jogador: o Stand vai bem para a frente -----
-        float atk = owner.getAttackAnim(pt);
-        if (atk > 0F) {
-            float sw = Mth.sin(atk * Mth.PI);
-            boolean right = (e.punchCounter & 1) == 0;
-            p.mix(right ? "right_arm" : "left_arm", 105F, right ? -8F : 8F, 0F, smooth(sw * 2.2F));
-            p.mix("waist", -14F, right ? 18F : -18F, 0F, smooth(sw * 1.5F));
-            front = Math.max(front, smooth(sw * 2.4F));
+        // ----- bloqueio segurando o botao direito: guarda a frente, na direcao do olhar -----
+        float bkw = Mth.lerp(pt, e.bkPrev, e.bk);
+        if (bkw > 0.01F) {
+            float bw = smooth(bkw);
+            p.mix("right_arm", 84F, 36F, 0F, bw);
+            p.mix("left_arm", 84F, -36F, 0F, bw);
+            p.mix("waist", -8F, 0F, 0F, bw);
+            front = Math.max(front, bw * 0.85F);
+            p.lookBlend = Math.max(p.lookBlend, bw);
+            p.lookReach = 1.9F;
         }
 
         // ----- acao (habilidades / bloqueio) -----
@@ -220,6 +223,16 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
                     p.mix("right_arm", 70F + 10F * Mth.sin(a * 0.8F), 0F, 10F, w);
                     p.mix("left_arm", -10F, 0F, -5F, w);
                     front = Math.max(front, w * 0.7F);
+                }
+                case StandEntity.ACT_PUNCH -> {
+                    float sw = Mth.sin(Mth.clamp(a / Math.max(1F, total), 0F, 1F) * Mth.PI);
+                    boolean right = (e.punchCounter & 1) == 0;
+                    p.mix(right ? "right_arm" : "left_arm", 100F, right ? -8F : 8F, 0F, smooth(sw * 2.2F));
+                    p.mix(right ? "left_arm" : "right_arm", 30F, 0F, right ? -10F : 10F, smooth(sw * 1.5F) * 0.6F);
+                    p.mix("waist", -14F, right ? 18F : -18F, 0F, smooth(sw * 1.5F));
+                    front = Math.max(front, smooth(sw * 2.4F));
+                    p.lookBlend = Math.max(p.lookBlend, smooth(sw * 2.2F));
+                    p.lookReach = e.reach();
                 }
                 case StandEntity.ACT_BLOCK -> {
                     p.mix("right_arm", 82F, 38F, 0F, w);
@@ -294,6 +307,39 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
             wx = ox + fx * pose.dist + rx * pose.lateral;
             wy = oy + pose.yOff;
             wz = oz + fz * pose.dist + rz * pose.lateral;
+
+            if (pose.lookBlend > 0.001F) {
+                // vai na direcao do olhar ate o alcance, parando antes de atravessar paredes
+                Vec3 eye = new Vec3(ox, oy + owner.getEyeHeight(), oz);
+                Vec3 look = owner.getViewVector(pt);
+                double d = pose.lookReach;
+                if (mc.level != null) {
+                    net.minecraft.world.phys.BlockHitResult hr = mc.level.clip(new net.minecraft.world.level.ClipContext(
+                            eye, eye.add(look.scale(d)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, owner));
+                    if (hr.getType() != net.minecraft.world.phys.HitResult.Type.MISS) d = Math.min(d, hr.getLocation().distanceTo(eye) + 0.1);
+                }
+                double bd = Math.max(0.5, d - 0.6);
+                double bx = eye.x + look.x * bd, by = eye.y + look.y * bd - 1.0, bz = eye.z + look.z * bd;
+                by = Math.max(by, oy - 0.3);
+                double kk = Mth.clamp(pose.lookBlend, 0F, 1F);
+                wx = Mth.lerp(kk, wx, bx);
+                wy = Mth.lerp(kk, wy, by);
+                wz = Mth.lerp(kk, wz, bz);
+            } else if (pose.dist > 0.5F && mc.level != null) {
+                // acoes a frente: nunca atravessa paredes
+                Vec3 from = new Vec3(ox, oy + 1.0, oz);
+                Vec3 to = new Vec3(wx, wy + 1.0, wz);
+                net.minecraft.world.phys.BlockHitResult hr = mc.level.clip(new net.minecraft.world.level.ClipContext(
+                        from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE, owner));
+                if (hr.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                    double tot = from.distanceTo(to);
+                    double k2 = tot < 1.0E-4 ? 0 : Math.max(0.0, hr.getLocation().distanceTo(from) - 0.4) / tot;
+                    wx = ox + (wx - ox) * k2;
+                    wz = oz + (wz - oz) * k2;
+                }
+            }
         }
 
         // 1a pessoa: o Stand fica transparente quando esta MUITO perto da camera / bem a frente do jogador

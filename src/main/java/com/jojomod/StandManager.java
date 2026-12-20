@@ -62,6 +62,23 @@ public final class StandManager {
         if (e != null && !e.isRemoved() && e.phase() != StandEntity.PHASE_DISAPPEAR) e.play(action, ticks);
     }
 
+    /** Soco do Stand ate a distancia alvo (limitada pelo alcance). So toca ao bater/quebrar. */
+    public static void punch(ServerPlayer p, double dist) {
+        StandEntity e = ACTIVE.get(p.getUUID());
+        if (e == null || e.isRemoved() || e.phase() == StandEntity.PHASE_DISAPPEAR || e.remote() || e.blocking()) return;
+        int a = e.action();
+        if (a != StandEntity.ACT_NONE && !(a == StandEntity.ACT_PUNCH && e.actionAge >= 4)) return;
+        e.setReach((float) Math.max(1.0, Math.min(dist, Stands.range(p, 4.0))));
+        e.play(StandEntity.ACT_PUNCH, 7);
+    }
+
+    public static void setBlock(ServerPlayer p, boolean on) {
+        StandEntity e = ACTIVE.get(p.getUUID());
+        if (e == null || e.isRemoved()) return;
+        JojoData d = p.getData(ModAttachments.JOJO);
+        e.setBlocking(on && d.standActive && d.combat && !e.remote());
+    }
+
     public static boolean isAttacking(ServerPlayer p) {
         StandEntity e = ACTIVE.get(p.getUUID());
         if (e == null || e.isRemoved()) return false;
