@@ -1,7 +1,7 @@
 package com.jojomod.data;
 
 import com.jojomod.util.Combat;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,7 +42,7 @@ public class StandGear {
         return new ArrayList<>(Arrays.asList(s));
     }
 
-    public static final MapCodec<StandGear> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+    public static final Codec<StandGear> CODEC = RecordCodecBuilder.create(i -> i.group(
             ItemStack.OPTIONAL_CODEC.listOf().fieldOf("items").forGetter(StandGear::list)).apply(i, StandGear::new));
 
     // ---------- regras ----------
