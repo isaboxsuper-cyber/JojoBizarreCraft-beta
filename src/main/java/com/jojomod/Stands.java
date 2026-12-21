@@ -200,7 +200,7 @@ public final class Stands {
             d.standUnlocks |= (1 << idx);
             if (!isPassive(slot)) Hotbar.add(d, d.stand + "." + slot);
             Combat.msg(p, "unlocked", Component.translatable("ability.jojomod." + d.stand + "." + slot));
-            if (slot.equals("c5") || slot.equals("c6")) Awards.grant(p, "diamond_is_unbreakable");
+            if (slot.equals("c5") || slot.equals("c6") || (d.stand.equals("crazy_diamond") && slot.equals("c4"))) Awards.grant(p, "diamond_is_unbreakable");
         } else if (node.charAt(0) == 's') {
             if (idx < 0 || idx >= STAT_KEYS.length) return;
             int lvl = d.stat(idx);

@@ -189,6 +189,7 @@ public class PlayerEvents {
                 sl.playSound(null, vp.blockPosition(), SoundEvents.WITHER_BREAK_BLOCK, SoundSource.PLAYERS, 0.8F, 1.5F);
                 vp.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 2, false, true));
                 Combat.msg(vp, "survive_used");
+                com.jojomod.util.Awards.grant(vp, "severed_head");
                 return;
             }
         }
@@ -269,11 +270,13 @@ public class PlayerEvents {
         }
     }
 
-    /** Carne crua e carne podre o vampiro come sem problemas. */
+    /** Carne crua, peixe cru (menos baiacu) e carne podre o vampiro come sem problemas. */
     private static boolean vampireCanEat(ItemStack s) {
         return s.is(net.minecraft.world.item.Items.BEEF) || s.is(net.minecraft.world.item.Items.PORKCHOP)
                 || s.is(net.minecraft.world.item.Items.CHICKEN) || s.is(net.minecraft.world.item.Items.MUTTON)
-                || s.is(net.minecraft.world.item.Items.RABBIT) || s.is(net.minecraft.world.item.Items.ROTTEN_FLESH);
+                || s.is(net.minecraft.world.item.Items.RABBIT) || s.is(net.minecraft.world.item.Items.ROTTEN_FLESH)
+                || s.is(net.minecraft.world.item.Items.COD) || s.is(net.minecraft.world.item.Items.SALMON)
+                || s.is(net.minecraft.world.item.Items.TROPICAL_FISH);
     }
 
     @SubscribeEvent

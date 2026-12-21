@@ -1,0 +1,23 @@
+{
+  "parent": "jojomod:root",
+  "display": {
+    "icon": {
+      "id": "jojomod:stone_mask"
+    },
+    "title": {
+      "translate": "advancement.jojomod.severed_head.title"
+    },
+    "description": {
+      "translate": "advancement.jojomod.severed_head.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

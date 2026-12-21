@@ -117,14 +117,22 @@ public final class StandPassives {
             }
             case "gold_experience" -> {
                 // p2: choque de vida no atacante
-                if (p2(d) && src.getDirectEntity() instanceof LivingEntity attacker) {
-                    attacker.hurt(victim.damageSources().thorns(victim), 2.0F);
+                if (!THORNING && !src.is(net.minecraft.world.damagesource.DamageTypes.THORNS)
+                        && p2(d) && src.getDirectEntity() instanceof LivingEntity attacker) {
+                    THORNING = true; // evita recursao infinita quando os dois lados tem o choque de vida
+                    try {
+                        attacker.hurt(victim.damageSources().thorns(victim), 2.0F);
+                    } finally {
+                        THORNING = false;
+                    }
                     attacker.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0));
                 }
             }
             default -> { }
         }
     }
+
+    private static boolean THORNING = false;
 
     /** Quando o usuario do Stand ataca corpo a corpo. */
     public static void onMelee(ServerPlayer attacker, LivingEntity victim, JojoData d) {
