@@ -1,6 +1,4 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "equipment",
-  "ingredients": [ { "item": "jojomod:stone_mask" } ],
-  "result": { "id": "jojomod:aja_mask", "count": 1 }
+  "type": "jojomod:mask_swap",
+  "category": "equipment"
 }

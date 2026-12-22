@@ -117,7 +117,27 @@ public final class AbilityHandler {
         Awards.grant(p, "phantom_blood");
     }
 
-    /** Mascara de Aja na cabeca + V (ou botao direito na Pedra): encaixa a Pedra de Aja e liga a imunidade ao sol. */
+    /** Botao direito na Pedra de Aja: encaixa a pedra na Mascara de Aja (na cabeca ou na outra mao). Nao ativa nada. */
+    public static void insertAjaStone(ServerPlayer p, net.minecraft.world.InteractionHand hand) {
+        ItemStack stone = p.getItemInHand(hand);
+        ItemStack mask = p.getItemBySlot(EquipmentSlot.HEAD);
+        if (!mask.is(ModItems.AJA_MASK.get())) {
+            ItemStack other = p.getItemInHand(hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                    ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (other.is(ModItems.AJA_MASK.get())) mask = other;
+            else { Combat.msg(p, "aja_need_mask"); return; }
+        }
+        if (com.jojomod.item.BloodItems.state(mask) == com.jojomod.item.BloodItems.AJA) {
+            Combat.msg(p, "aja_inserted_already");
+            return;
+        }
+        if (!p.isCreative()) stone.shrink(1);
+        com.jojomod.item.BloodItems.setState(mask, com.jojomod.item.BloodItems.AJA);
+        ((ServerLevel) p.level()).playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 0.8F);
+        Combat.msg(p, "aja_inserted");
+    }
+
+    /** Mascara de Aja na cabeca + V: ativa a Pedra de Aja (imunidade ao sol e bonus permanentes). Encaixa a pedra do inventario se faltar. */
     public static void useAjaMask(ServerPlayer p) {
         JojoData d = p.getData(ModAttachments.JOJO);
         ItemStack head = p.getItemBySlot(EquipmentSlot.HEAD);
@@ -129,21 +149,23 @@ public final class AbilityHandler {
             Combat.msg(p, "aja_need_vampire");
             return;
         }
-        if (com.jojomod.item.BloodItems.state(head) == com.jojomod.item.BloodItems.AJA) {
+        if (d.aja) {
             Combat.msg(p, "aja_already");
             return;
         }
-        ItemStack stone = ItemStack.EMPTY;
-        for (ItemStack s : p.getInventory().items) {
-            if (s.is(ModItems.RED_STONE_OF_AJA.get())) { stone = s; break; }
+        if (com.jojomod.item.BloodItems.state(head) != com.jojomod.item.BloodItems.AJA) {
+            ItemStack stone = ItemStack.EMPTY;
+            for (ItemStack s : p.getInventory().items) {
+                if (s.is(ModItems.RED_STONE_OF_AJA.get())) { stone = s; break; }
+            }
+            if (stone.isEmpty() && p.getOffhandItem().is(ModItems.RED_STONE_OF_AJA.get())) stone = p.getOffhandItem();
+            if (stone.isEmpty() && !p.isCreative()) {
+                Combat.msg(p, "aja_need_stone");
+                return;
+            }
+            if (!p.isCreative()) stone.shrink(1);
+            com.jojomod.item.BloodItems.setState(head, com.jojomod.item.BloodItems.AJA);
         }
-        if (stone.isEmpty() && p.getOffhandItem().is(ModItems.RED_STONE_OF_AJA.get())) stone = p.getOffhandItem();
-        if (stone.isEmpty() && !p.isCreative()) {
-            Combat.msg(p, "aja_need_stone");
-            return;
-        }
-        if (!p.isCreative()) stone.shrink(1);
-        com.jojomod.item.BloodItems.setState(head, com.jojomod.item.BloodItems.AJA);
         d.aja = true;
         ServerLevel sl = (ServerLevel) p.level();
         sl.sendParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 40, 0.5, 0.8, 0.5, 0.1);

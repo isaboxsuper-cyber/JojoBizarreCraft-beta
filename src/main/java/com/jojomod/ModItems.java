@@ -26,7 +26,7 @@ public class ModItems {
             () -> new StoneMaskItem(new Item.Properties().durability(5).rarity(Rarity.EPIC)));
 
     public static final DeferredItem<Item> AJA_MASK = ITEMS.register("aja_mask",
-            () -> new AjaMaskItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+            () -> new AjaMaskItem(new Item.Properties().durability(5).rarity(Rarity.EPIC)));
 
     public static final DeferredItem<Item> WOODEN_STAKE = ITEMS.register("wooden_stake",
             () -> new WoodenStakeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));

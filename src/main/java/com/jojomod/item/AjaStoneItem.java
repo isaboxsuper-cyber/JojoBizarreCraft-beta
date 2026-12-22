@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** Pedra Vermelha de Aja: encaixa-se na Mascara de Aja (botao direito, ou V com a mascara na cabeca). */
+/** Pedra Vermelha de Aja: botao direito a encaixa na Mascara de Aja; V (com a mascara na cabeca) a ativa. */
 public class AjaStoneItem extends Item {
     public AjaStoneItem(Properties props) {
         super(props);
@@ -24,7 +24,7 @@ public class AjaStoneItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) return InteractionResultHolder.success(stack);
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.pass(stack);
-        AbilityHandler.useAjaMask(sp);
+        AbilityHandler.insertAjaStone(sp, hand);
         return InteractionResultHolder.consume(stack);
     }
 

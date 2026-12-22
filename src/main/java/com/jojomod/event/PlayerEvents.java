@@ -54,10 +54,9 @@ public class PlayerEvents {
         int t = p.tickCount;
 
         // O efeito "Protecao contra o Sol" e a fonte da verdade (leite/comandos o removem); d.sunscreen so espelha a duracao.
-        // Imunidade de Aja: so enquanto um vampiro usa a Mascara de Aja com a pedra encaixada
+        // Imunidade de Aja: permanente depois de ativada (V), ate deixar de ser vampiro
         ItemStack headItem = p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
-        d.aja = d.vampire && headItem.is(ModItems.AJA_MASK.get())
-                && com.jojomod.item.BloodItems.state(headItem) == com.jojomod.item.BloodItems.AJA;
+        if (!d.vampire) d.aja = false; // o poder de Aja e permanente enquanto for vampiro
         MobEffectInstance sunFx = p.getEffect(ModEffects.SUN_PROTECTION);
         d.sunscreen = sunFx == null ? 0 : sunFx.getDuration();
 
@@ -286,6 +285,12 @@ public class PlayerEvents {
         // sem Fome/Veneno da carne crua ou podre
         p.removeEffect(MobEffects.HUNGER);
         p.removeEffect(MobEffects.POISON);
+        // carne crua / podre regenera um pouco de sangue
+        ItemStack eaten = event.getItem();
+        int blood = eaten.is(net.minecraft.world.item.Items.ROTTEN_FLESH) ? 1
+                : (eaten.is(net.minecraft.world.item.Items.COD) || eaten.is(net.minecraft.world.item.Items.SALMON)
+                || eaten.is(net.minecraft.world.item.Items.TROPICAL_FISH)) ? 2 : 3;
+        Combat.addBlood(p, blood);
     }
 
     // ============ MORTE DO JOGADOR / LOGIN ============

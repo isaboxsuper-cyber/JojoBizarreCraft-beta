@@ -17,6 +17,7 @@ public class JojoMod {
         ModTabs.TABS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
+        ModRecipes.SERIALIZERS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 }
