@@ -152,6 +152,8 @@
   "msg.jojomod.aja_inserted": "§cThe Red Stone is set. Wear the mask and press V to activate it.",
   "msg.jojomod.aja_inserted_already": "§cThe mask already holds the stone.",
   "msg.jojomod.aja_need_mask": "§cYou need an Aja Mask (on your head or in your other hand).",
+  "item.jojomod.zeppeli_hat": "Zeppeli's Hat",
+  "item.jojomod.hat.tooltip": "A decorative hat. Craft it with wool (felt colour), dye (band colour) and string.",
   "gui.jojomod.tab_info": "Info",
   "gui.jojomod.tab_tree": "Stand Skill Tree",
   "gui.jojomod.section_stand": "--- STAND ---",

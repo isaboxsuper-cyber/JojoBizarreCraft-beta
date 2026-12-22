@@ -22,6 +22,11 @@ public class ModItems {
     public static final DeferredItem<Item> STAND_ARROW = ITEMS.register("stand_arrow",
             () -> new StandArrowItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
+    /** Chapeu do Zeppeli: preto com faixa quadriculada (cores mudam pelo craft de chapeus). */
+    public static final DeferredItem<Item> ZEPPELI_HAT = ITEMS.register("zeppeli_hat",
+            () -> new com.jojomod.item.HatItem(new Item.Properties().stacksTo(1), 0x1D1D21, 0xFFFFFF));
+    static { com.jojomod.item.HatItem.define(ZEPPELI_HAT, null); }
+
     public static final DeferredItem<Item> STONE_MASK = ITEMS.register("stone_mask",
             () -> new StoneMaskItem(new Item.Properties().durability(5).rarity(Rarity.EPIC)));
 

@@ -152,6 +152,8 @@
   "msg.jojomod.aja_inserted": "§cA Pedra Vermelha foi encaixada. Usa a máscara e carrega em V para a ativar.",
   "msg.jojomod.aja_inserted_already": "§cA máscara já tem a pedra encaixada.",
   "msg.jojomod.aja_need_mask": "§cPrecisas de uma Máscara de Aja (na cabeça ou na outra mão).",
+  "item.jojomod.zeppeli_hat": "Chapéu do Zeppeli",
+  "item.jojomod.hat.tooltip": "Um chapéu decorativo. Faz com lã (cor do feltro), corante (cor da faixa) e fio.",
   "gui.jojomod.tab_info": "Info",
   "gui.jojomod.tab_tree": "Árvore do Stand",
   "gui.jojomod.section_stand": "--- STAND ---",

@@ -2,12 +2,14 @@ package com.jojomod.client;
 
 import com.jojomod.JojoMod;
 import com.jojomod.ModEntities;
+import com.jojomod.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
@@ -32,6 +34,16 @@ public class ClientModBus {
         event.register(COMBAT);
         event.register(VAMPIRE);
         event.register(STATUS);
+    }
+
+    @SubscribeEvent
+    public static void registerHatColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tint) -> 0xFF000000 | com.jojomod.item.HatItem.color(stack, tint), ModItems.ZEPPELI_HAT.get());
+    }
+
+    @SubscribeEvent
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ZeppeliRenderer.LAYER, ZeppeliRenderer::createLayer);
     }
 
     @SubscribeEvent
