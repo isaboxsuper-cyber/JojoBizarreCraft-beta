@@ -58,11 +58,49 @@ public final class StandAbilities {
         BOMBS.clear();
         BTD_UNTIL.clear();
         HISTORY.clear();
+        STAM_USED.clear();
+        StandSounds.clearState();
+        HELD.clear();
+        STAM_POS.clear();
     }
 
     // ---------- helpers ----------
+    /** Estamina: tick (servidor) da ultima habilidade usada e ultima posicao amostrada. */
+    private static final Map<UUID, Long> STAM_USED = new HashMap<>();
+    private static final Map<UUID, Vec3> STAM_POS = new HashMap<>();
+
+    /** Custo de estamina de uma habilidade, proporcional ao seu tempo de recarga. */
+    public static int staminaCost(int cdTicks) {
+        return Math.max(6, Math.min(40, cdTicks / 12));
+    }
+
+    /** Regeneracao da estamina (chamado a cada tick do jogador). Mais rapida agachado ou parado. */
+    public static void staminaTick(ServerPlayer p, JojoData d, long t) {
+        int max = Stands.maxBreath(d);
+        if (d.breath > max) d.breath = max;
+        if (t % 5 != 0 || d.breath >= max || TimeStop.active()) return;
+        Long used = STAM_USED.get(p.getUUID());
+        if (used != null && p.level().getGameTime() - used < 30) return; // pausa apos usar habilidade
+        Vec3 now = p.position();
+        Vec3 last = STAM_POS.put(p.getUUID(), now);
+        boolean still = last != null && last.distanceToSqr(now) < 0.04;
+        d.breath = Math.min(max, d.breath + (p.isShiftKeyDown() || still ? 3 : 1));
+    }
+
     private static boolean ready(ServerPlayer p, String key, int ticks) {
+        return ready(p, key, ticks, staminaCost(ticks));
+    }
+
+    private static boolean ready(ServerPlayer p, String key, int ticks, int cost) {
+        JojoData sd = p.getData(ModAttachments.JOJO);
+        boolean pay = cost > 0 && !p.isCreative();
+        if (pay && sd.breath < cost) {
+            Combat.msg(p, "stamina_low");
+            return false;
+        }
         if (!Cooldowns.ready(p, key, Stands.cd(p, ticks))) return false;
+        if (pay) sd.breath -= cost;
+        STAM_USED.put(p.getUUID(), p.level().getGameTime());
         Combat.shout(p, key);
         Stands.addXp(p, 2);
         StandManager.playForAbility(p, key);
@@ -104,11 +142,11 @@ public final class StandAbilities {
         if (!p.isCreative()) {
             ticks = (int) Math.min(baseTicks, d.breath * 20.0 / costPerSec);
             if (ticks < 40) {
-                Combat.msg(p, "breath_low");
+                Combat.msg(p, "stamina_low");
                 return;
             }
         }
-        if (!ready(p, key, cd)) return;
+        if (!ready(p, key, cd, 0)) return;
         if (!p.isCreative()) d.breath = Math.max(0, d.breath - (int) Math.ceil(ticks * costPerSec / 20.0));
         StandManager.play(p, StandEntity.ACT_TIMESTOP, ticks);
         TimeStop.start(p, ticks);
@@ -467,37 +505,88 @@ public final class StandAbilities {
         sound(p, SoundEvents.ARROW_SHOOT, 1.0F, 1.4F);
     }
 
-    /** Agarrar: sem agachar = pega um bloco e arremessa; agachado = arremessa o item da mao. */
+    /** Blocos agarrados pelo Stand de cada jogador (como o Enderman: o bloco fica na mao do Stand). */
+    private static final Map<UUID, BlockState> HELD = new HashMap<>();
+
+    public static BlockState heldOf(ServerPlayer p) {
+        return HELD.get(p.getUUID());
+    }
+
+    /** O Stand sumiu / o jogador saiu ou morreu: o bloco cai como item perto do jogador. */
+    public static void releaseHeld(ServerPlayer p) {
+        BlockState st = HELD.remove(p.getUUID());
+        if (st != null && p.level() instanceof ServerLevel lvl) {
+            net.minecraft.world.level.block.Block.dropResources(st, lvl, p.blockPosition());
+        }
+    }
+
+    /**
+     * Agarrar (como o Enderman). Sem bloco na mao: pega o bloco mirado (ele some do mundo e fica na mao do Stand);
+     * agachado e sem bloco: arremessa o item da mao. Com bloco na mao: usar arremessa o bloco (estilhaca);
+     * agachado coloca o bloco no local mirado.
+     */
     private static void grab(ServerPlayer p, String key) {
         ServerLevel lvl = (ServerLevel) p.level();
         Vec3 look = p.getLookAngle();
         Vec3 from = p.getEyePosition().add(look.scale(1.4));
+        BlockState held = HELD.get(p.getUUID());
+
+        if (held != null) {
+            if (p.isShiftKeyDown()) {
+                HitResult hr = p.pick(Stands.range(p, 6.0), 0.0F, false);
+                if (hr.getType() != HitResult.Type.BLOCK) { Combat.msg(p, "grab_no_place"); return; }
+                BlockHitResult bhr = (BlockHitResult) hr;
+                BlockPos at = bhr.getBlockPos().relative(bhr.getDirection());
+                BlockState there = lvl.getBlockState(at);
+                if (!(there.isAir() || there.canBeReplaced()) || !lvl.isUnobstructed(held, at, net.minecraft.world.phys.shapes.CollisionContext.empty())) {
+                    Combat.msg(p, "grab_no_place");
+                    return;
+                }
+                if (!ready(p, key, 30)) return;
+                lvl.setBlock(at, held, 3);
+                HELD.remove(p.getUUID());
+                lvl.playSound(null, at, held.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.9F);
+            } else {
+                if (!ready(p, key, 60)) return;
+                HELD.remove(p.getUUID());
+                BlockPos spawn = BlockPos.containing(from);
+                Vec3 sp = lvl.getBlockState(spawn).isAir() ? from : p.getEyePosition();
+                BlockPos sb = BlockPos.containing(sp);
+                FallingBlockEntity fb = FallingBlockEntity.fall(lvl, sb, held);
+                fb.setPos(sp.x, sp.y - 0.4, sp.z);
+                fb.setNoGravity(true);
+                fb.dropItem = false;
+                fb.setDeltaMovement(look.scale(1.7));
+                fb.hurtMarked = true;
+                blockFlight(p, fb, held, 10.0F, 24);
+            }
+            return;
+        }
 
         if (p.isShiftKeyDown()) {
-            ItemStack held = p.getMainHandItem();
-            if (held.isEmpty()) { Combat.msg(p, "grab_no_item"); return; }
+            ItemStack heldItem = p.getMainHandItem();
+            if (heldItem.isEmpty()) { Combat.msg(p, "grab_no_item"); return; }
             if (!ready(p, key, 60)) return;
-            ItemStack one = held.split(1);
+            ItemStack one = heldItem.split(1);
             ItemEntity ie = new ItemEntity(lvl, from.x, from.y - 0.2, from.z, one);
             ie.setDeltaMovement(look.scale(1.9));
             ie.setPickUpDelay(30);
             lvl.addFreshEntity(ie);
             flightDamage(p, ie, 7.0F, 24);
-        } else {
-            HitResult hr = p.pick(Stands.range(p, 6.0), 0.0F, false);
-            if (hr.getType() != HitResult.Type.BLOCK) { Combat.msg(p, "grab_no_block"); return; }
-            BlockPos pos = ((BlockHitResult) hr).getBlockPos();
-            BlockState st = lvl.getBlockState(pos);
-            float hard = st.getDestroySpeed(lvl, pos);
-            if (st.isAir() || st.hasBlockEntity() || hard < 0 || hard > 20) { Combat.msg(p, "grab_cant"); return; }
-            if (!ready(p, key, 60)) return;
-            FallingBlockEntity fb = FallingBlockEntity.fall(lvl, pos, st);
-            fb.setPos(from.x, from.y - 0.5, from.z);
-            fb.setNoGravity(true);
-            fb.setDeltaMovement(look.scale(1.7));
-            fb.hurtMarked = true;
-            blockFlight(p, fb, st, 10.0F, 24);
+            return;
         }
+
+        HitResult hr = p.pick(Stands.range(p, 7.0), 0.0F, false);
+        if (hr.getType() != HitResult.Type.BLOCK) { Combat.msg(p, "grab_no_block"); return; }
+        BlockPos pos = ((BlockHitResult) hr).getBlockPos();
+        BlockState st = lvl.getBlockState(pos);
+        float hard = st.getDestroySpeed(lvl, pos);
+        if (st.isAir() || st.hasBlockEntity() || hard < 0 || hard > 25) { Combat.msg(p, "grab_cant"); return; }
+        if (!ready(p, key, 40)) return;
+        lvl.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(st));
+        lvl.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        HELD.put(p.getUUID(), st);
+        Combat.msg(p, "grab_held", st.getBlock().getName());
     }
 
     /**

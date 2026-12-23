@@ -39,6 +39,10 @@ public class StandEntity extends Entity {
     public static final EntityDataAccessor<Float> REACH =
             SynchedEntityData.defineId(StandEntity.class, EntityDataSerializers.FLOAT);
 
+    /** Bloco agarrado pelo Stand (visivel na mao dele). */
+    public static final EntityDataAccessor<java.util.Optional<net.minecraft.world.level.block.state.BlockState>> HELD =
+            SynchedEntityData.defineId(StandEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE);
+
     public static final int PHASE_APPEAR = 0;
     public static final int PHASE_NORMAL = 1;
     public static final int PHASE_DISAPPEAR = 2;
@@ -82,6 +86,7 @@ public class StandEntity extends Entity {
         builder.define(REMOTE, false);
         builder.define(BLOCKING, false);
         builder.define(REACH, 2.0F);
+        builder.define(HELD, java.util.Optional.empty());
     }
 
     @Override
@@ -106,6 +111,28 @@ public class StandEntity extends Entity {
     public void setReach(float r) { entityData.set(REACH, r); }
     public void setCombat(boolean v) { if (combat() != v) entityData.set(COMBAT, v); }
     public void setRemote(boolean v) { if (remote() != v) entityData.set(REMOTE, v); }
+
+    public net.minecraft.world.level.block.state.BlockState held() { return entityData.get(HELD).orElse(null); }
+    public void setHeld(net.minecraft.world.level.block.state.BlockState st) {
+        java.util.Optional<net.minecraft.world.level.block.state.BlockState> n = java.util.Optional.ofNullable(st);
+        if (!n.equals(entityData.get(HELD))) entityData.set(HELD, n);
+    }
+    /** Servidor: termina a acao atual agora. */
+    public void clearAction() { if (action() != ACT_NONE) entityData.set(ACTION, ACT_NONE); }
+    /** Servidor: tick do dono em que a acao comecou (o dono ticka mesmo com o tempo parado). */
+    public int actionStartTick = 0;
+
+    // ----- interpolacao suave da posicao no cliente (modo piloto) -----
+    private double lerpX, lerpY, lerpZ;
+    private int lerpSteps = 0;
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        lerpX = x; lerpY = y; lerpZ = z;
+        lerpSteps = Math.max(1, steps);
+        setYRot(yRot);
+        setXRot(xRot);
+    }
 
     public Player ownerPlayer() {
         UUID id = ownerUuid();
@@ -171,6 +198,11 @@ public class StandEntity extends Entity {
     }
 
     private void clientTick() {
+        if (lerpSteps > 0) {
+            double k = 1.0 / lerpSteps;
+            setPos(getX() + (lerpX - getX()) * k, getY() + (lerpY - getY()) * k, getZ() + (lerpZ - getZ()) * k);
+            lerpSteps--;
+        }
         Player owner = ownerPlayer();
         if (owner == null) return;
         bkPrev = bk;

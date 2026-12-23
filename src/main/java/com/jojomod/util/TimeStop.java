@@ -49,6 +49,7 @@ public final class TimeStop {
 
         ServerLevel lvl = (ServerLevel) p.level();
         lvl.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 0.5F);
+        lvl.playSound(null, p.blockPosition(), com.jojomod.ModSounds.TIME_STOP_FX.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
         lvl.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 60, 3, 1.5, 3, 0.05);
 
         Scheduler.later(ticks, () -> end(server));
@@ -86,12 +87,19 @@ public final class TimeStop {
 
     public static void end(MinecraftServer server) {
         if (owner == null) return;
+        ServerPlayer ow = owner == null ? null : server.getPlayerList().getPlayer(owner);
+        if (ow != null) {
+            ow.level().playSound(null, ow.blockPosition(), com.jojomod.ModSounds.TIME_STOP_RESUME.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+            com.jojomod.entity.StandEntity st = com.jojomod.StandManager.of(ow);
+            if (st != null && !st.isRemoved() && st.action() == com.jojomod.entity.StandEntity.ACT_TIMESTOP) st.clearAction();
+        }
         owner = null;
         FROZEN.clear();
         server.tickRateManager().setFrozen(false);
         PacketDistributor.sendToAllPlayers(new TimeStopPayload(false, NONE, false));
         // corta o "ZA WARUDO" se o som for maior que o tempo parado
         com.jojomod.StandSounds.stopAll(server, com.jojomod.ModSounds.STAR_PLATINUM_TIME_STOP,
-                com.jojomod.ModSounds.THE_WORLD_TIME_STOP, com.jojomod.ModSounds.TIME_SKIP);
+                com.jojomod.ModSounds.THE_WORLD_TIME_STOP, com.jojomod.ModSounds.TIME_SKIP,
+                com.jojomod.ModSounds.TIME_STOP_FX);
     }
 }

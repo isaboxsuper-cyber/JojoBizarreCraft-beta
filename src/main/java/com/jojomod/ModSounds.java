@@ -31,4 +31,11 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HAMON_ABILITY = reg("hamon_ability");
     public static final DeferredHolder<SoundEvent, SoundEvent> AJA_ACTIVATE = reg("aja_activate");
     public static final DeferredHolder<SoundEvent, SoundEvent> TIME_SKIP = reg("time_skip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> THE_WORLD_BARRAGE = reg("the_world_barrage");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAND_PUNCH = reg("stand_punch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAR_PLATINUM_PUNCH = reg("star_platinum_punch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> THE_WORLD_PUNCH = reg("the_world_punch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAR_FINGER = reg("star_finger");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIME_STOP_FX = reg("time_stop_fx");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIME_STOP_RESUME = reg("time_stop_resume");
 }

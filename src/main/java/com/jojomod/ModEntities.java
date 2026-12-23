@@ -27,7 +27,7 @@ public class ModEntities {
             () -> EntityType.Builder.<StandEntity>of(StandEntity::new, MobCategory.MISC)
                     .sized(0.5F, 1.8F)
                     .clientTrackingRange(10)
-                    .updateInterval(2)
+                    .updateInterval(1)
                     .noSave()
                     .fireImmune()
                     .build("stand"));

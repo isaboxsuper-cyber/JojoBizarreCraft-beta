@@ -28,6 +28,10 @@
       {
         "name": "jojomod:the_world_summon",
         "volume": 0.9
+      },
+      {
+        "name": "jojomod:the_world_summon_2",
+        "volume": 0.85
       }
     ]
   },
@@ -36,6 +40,14 @@
       {
         "name": "jojomod:the_world_time_stop",
         "volume": 0.91
+      },
+      {
+        "name": "jojomod:the_world_time_stop_2",
+        "volume": 0.9
+      },
+      {
+        "name": "jojomod:the_world_time_stop_3",
+        "volume": 0.9
       }
     ]
   },
@@ -104,6 +116,10 @@
       {
         "name": "jojomod:gold_experience_ability",
         "volume": 1.0
+      },
+      {
+        "name": "jojomod:gold_experience_ability_2",
+        "volume": 0.85
       }
     ]
   },
@@ -144,6 +160,62 @@
       {
         "name": "jojomod:time_skip",
         "volume": 0.84
+      }
+    ]
+  },
+  "the_world_barrage": {
+    "sounds": [
+      {
+        "name": "jojomod:the_world_barrage",
+        "volume": 0.85
+      }
+    ]
+  },
+  "stand_punch": {
+    "sounds": [
+      {
+        "name": "jojomod:stand_punch",
+        "volume": 0.9
+      }
+    ]
+  },
+  "star_platinum_punch": {
+    "sounds": [
+      {
+        "name": "jojomod:star_platinum_punch",
+        "volume": 0.9
+      }
+    ]
+  },
+  "the_world_punch": {
+    "sounds": [
+      {
+        "name": "jojomod:the_world_punch",
+        "volume": 0.9
+      }
+    ]
+  },
+  "star_finger": {
+    "sounds": [
+      {
+        "name": "jojomod:star_finger",
+        "volume": 0.9
+      }
+    ]
+  },
+  "time_stop_fx": {
+    "sounds": [
+      {
+        "name": "jojomod:time_stop_fx",
+        "volume": 0.8
+      }
+    ]
+  },
+  "time_stop_resume": {
+    "sounds": [
+      {
+        "name": "jojomod:time_stop_resume",
+        "volume": 0.9
       }
     ]
   }

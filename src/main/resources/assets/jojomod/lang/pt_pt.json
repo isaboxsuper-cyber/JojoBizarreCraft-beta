@@ -328,7 +328,7 @@
   "msg.jojomod.combat_on": "§c§lMODO DE COMBATE §r§7- teclas 1-9 usam suas habilidades (J = editar hotbar)",
   "msg.jojomod.combat_off": "§7Modo de combate desligado.",
   "msg.jojomod.combat_none": "§cVocê não tem nenhum poder ativo (invoque um Stand, aprenda Hamon ou vire vampiro).",
-  "msg.jojomod.breath_low": "§cRespiração insuficiente para parar o tempo!",
+  "msg.jojomod.breath_low": "§cEstamina insuficiente!",
   "msg.jojomod.grab_no_item": "§cVocê não está segurando nenhum item para arremessar.",
   "msg.jojomod.grab_no_block": "§cOlhe para um bloco ao alcance.",
   "msg.jojomod.grab_cant": "§cEsse bloco não pode ser agarrado.",
@@ -340,7 +340,7 @@
   "msg.jojomod.pilot_warn": "§c%s aproxima-se da sentinela!",
   "msg.jojomod.pilot_far": "§7O Stand está longe demais desse bloco.",
   "msg.jojomod.remote_off": "§7O Stand volta para você.",
-  "gui.jojomod.breath": "Respiração: %s/%s",
+  "gui.jojomod.breath": "Estamina: %s/%s",
   "gui.jojomod.section_combat_mode": "--- MODO DE COMBATE ---",
   "gui.jojomod.combat_help": "ALT: entra/sai do modo de combate. Teclas 1-9 usam a hotbar de habilidades. J (em combate): organizar a hotbar.",
   "gui.jojomod.section_qol_passive": "Utilidades / Passivas",
@@ -412,5 +412,8 @@
   "block.jojomod.stellar_debris_ore": "Minério de Detrito Estelar",
   "msg.jojomod.arrow_confirm": "§eVocê já tem %s. Use a flecha de novo em até 10 segundos para CONFIRMAR a troca de Stand (você perde o atual por outro diferente).",
   "item.jojomod.dio_knife": "Faca do Dio",
-  "item.jojomod.dio_knife.tooltip": "Botão direito: arremessa. Agachado + botão direito: arremessa 3 em leque."
+  "item.jojomod.dio_knife.tooltip": "Botão direito: arremessa. Agachado + botão direito: arremessa 3 em leque.",
+  "msg.jojomod.stamina_low": "§cEstamina insuficiente!",
+  "msg.jojomod.grab_held": "§7Agarrou: %s §7(usar de novo arremessa; agachado coloca)",
+  "msg.jojomod.grab_no_place": "§cNão dá para colocar o bloco aí."
 }

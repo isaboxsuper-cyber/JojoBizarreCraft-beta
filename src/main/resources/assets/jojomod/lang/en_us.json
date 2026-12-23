@@ -328,7 +328,7 @@
   "msg.jojomod.combat_on": "§c§lCOMBAT MODE §r§7- keys 1-9 use your abilities (J = edit hotbar)",
   "msg.jojomod.combat_off": "§7Combat mode off.",
   "msg.jojomod.combat_none": "§cYou have no active power (summon a Stand, learn Hamon or become a vampire).",
-  "msg.jojomod.breath_low": "§cNot enough Breath to stop time!",
+  "msg.jojomod.breath_low": "§cNot enough stamina!",
   "msg.jojomod.grab_no_item": "§cYou are not holding any item to throw.",
   "msg.jojomod.grab_no_block": "§cLook at a block within reach.",
   "msg.jojomod.grab_cant": "§cThat block cannot be grabbed.",
@@ -340,7 +340,7 @@
   "msg.jojomod.pilot_warn": "§c%s approaches the sentinel!",
   "msg.jojomod.pilot_far": "§7The Stand is too far from that block.",
   "msg.jojomod.remote_off": "§7The Stand returns to you.",
-  "gui.jojomod.breath": "Breath: %s/%s",
+  "gui.jojomod.breath": "Stamina: %s/%s",
   "gui.jojomod.section_combat_mode": "--- COMBAT MODE ---",
   "gui.jojomod.combat_help": "ALT: enter/leave combat mode. Keys 1-9 use the ability hotbar. J (in combat mode): arrange the hotbar.",
   "gui.jojomod.section_qol_passive": "Utility / Passives",
@@ -412,5 +412,8 @@
   "block.jojomod.stellar_debris_ore": "Stellar Debris Ore",
   "msg.jojomod.arrow_confirm": "§eYou already have %s. Use the arrow again within 10 seconds to CONFIRM and swap your Stand (you may lose it for a different one).",
   "item.jojomod.dio_knife": "Dio's Knife",
-  "item.jojomod.dio_knife.tooltip": "Right click: throw. Sneak + right click: throw 3 in a fan."
+  "item.jojomod.dio_knife.tooltip": "Right click: throw. Sneak + right click: throw 3 in a fan.",
+  "msg.jojomod.stamina_low": "§cNot enough stamina!",
+  "msg.jojomod.grab_held": "§7Grabbed: %s §7(use again to throw; sneak to place)",
+  "msg.jojomod.grab_no_place": "§cYou can't place the block there."
 }

@@ -25,8 +25,12 @@ public final class StandManager {
             e = null;
         }
 
-        boolean want = d.standActive && Stands.exists(d.stand) && HAS_MODEL.contains(d.stand)
+        boolean want0 = d.standActive && Stands.exists(d.stand) && HAS_MODEL.contains(d.stand)
                 && p.isAlive() && !p.isSpectator();
+        boolean want = want0;
+        if (!want) StandAbilities.releaseHeld(p);
+        // seguranca: acao que nao terminou (ex.: Stand parado pelo tempo congelado) e encerrada pelo tempo do dono
+        if (e != null && e.action() != StandEntity.ACT_NONE && p.tickCount - e.actionStartTick > e.actionTicks() + 2) e.clearAction();
 
         if (want) {
             if (e != null && !e.standId().equals(d.stand)) {
@@ -46,7 +50,7 @@ public final class StandManager {
             } else if (e.phase() == StandEntity.PHASE_DISAPPEAR) {
                 e.setPhase(StandEntity.PHASE_APPEAR);
             }
-            if (e != null) e.setCombat(d.combat);
+            if (e != null) { e.setCombat(d.combat); e.setHeld(StandAbilities.heldOf(p)); }
         } else if (e != null && e.phase() != StandEntity.PHASE_DISAPPEAR) {
             e.setRemote(false);
             e.setPhase(StandEntity.PHASE_DISAPPEAR);
@@ -59,7 +63,10 @@ public final class StandManager {
 
     public static void play(ServerPlayer p, int action, int ticks) {
         StandEntity e = ACTIVE.get(p.getUUID());
-        if (e != null && !e.isRemoved() && e.phase() != StandEntity.PHASE_DISAPPEAR) e.play(action, ticks);
+        if (e != null && !e.isRemoved() && e.phase() != StandEntity.PHASE_DISAPPEAR) {
+            e.actionStartTick = p.tickCount;
+            e.play(action, ticks);
+        }
     }
 
     /** Soco do Stand ate a distancia alvo (limitada pelo alcance). So toca ao bater/quebrar. */
@@ -70,6 +77,7 @@ public final class StandManager {
         if (a != StandEntity.ACT_NONE && !(a == StandEntity.ACT_PUNCH && e.actionAge >= 4)) return;
         e.setReach((float) Math.max(1.0, Math.min(dist, Stands.range(p, 4.0))));
         e.play(StandEntity.ACT_PUNCH, 7);
+        StandSounds.punch(p, e.standId());
     }
 
     /**
@@ -171,6 +179,7 @@ public final class StandManager {
     public static void remove(ServerPlayer p) {
         StandEntity e = ACTIVE.remove(p.getUUID());
         if (e != null && !e.isRemoved()) e.discard();
+        StandAbilities.releaseHeld(p);
     }
 
     public static void clear() {

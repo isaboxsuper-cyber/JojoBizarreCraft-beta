@@ -130,7 +130,7 @@ public final class Stands {
         return 60 * (currentLevel + 1);
     }
 
-    /** Respiracao maxima (barra do tempo parado): cresce com o nivel do Stand. */
+    /** Estamina maxima (barra de todos os Stands): cresce com o nivel do Stand. */
     public static int maxBreath(JojoData d) {
         return Math.min(400, 100 + 10 * d.level());
     }

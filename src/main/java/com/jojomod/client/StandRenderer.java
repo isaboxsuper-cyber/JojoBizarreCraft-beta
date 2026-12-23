@@ -357,6 +357,18 @@ public class StandRenderer extends EntityRenderer<StandEntity> {
         if (pose.ghostArms) collectGhostArms(m, ps, pose, sink, armsOnly);
         ps.popPose();
 
+        net.minecraft.world.level.block.state.BlockState held = entity.held();
+        if (held != null && pose.alpha > 0.6F) {
+            ps.pushPose();
+            ps.translate(wx - ex, wy - ey, wz - ez);
+            ps.mulPose(Axis.YP.rotationDegrees(180F - yaw));
+            ps.translate(0.0, 1.2 + Mth.sin((entity.tickCount + pt) * 0.12F) * 0.04, -0.85);
+            ps.scale(0.6F, 0.6F, 0.6F);
+            ps.translate(-0.5, -0.25, -0.5);
+            mc.getBlockRenderer().renderSingleBlock(held, ps, buffers, light, OverlayTexture.NO_OVERLAY);
+            ps.popPose();
+        }
+
         for (int ti = 0; ti < sink.batches.length; ti++) {
             List<float[]> b = sink.batches[ti];
             if (b.isEmpty()) continue;

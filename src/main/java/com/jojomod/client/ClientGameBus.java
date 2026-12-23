@@ -144,15 +144,14 @@ public class ClientGameBus {
         Minecraft mc = Minecraft.getInstance();
         SyncPayload s = ClientState.sync;
         if (mc.player == null || !s.standActive()) return;
-        if (!(s.stand().equals("star_platinum") || s.stand().equals("the_world"))) return;
         int w = 182;
         int x = g.guiWidth() / 2 - 91;
         int y = g.guiHeight() - 58;
         int filled = s.maxBreath() <= 0 ? 0 : w * Math.min(s.breath(), s.maxBreath()) / s.maxBreath();
         g.fill(x - 1, y - 1, x + w + 1, y + 6, 0xFF000000);
         g.fill(x, y, x + w, y + 5, 0xFF1A2230);
-        g.fill(x, y, x + filled, y + 5, 0xFF38B6FF);
-        g.drawString(mc.font, Component.translatable("gui.jojomod.breath", s.breath(), s.maxBreath()), x, y - 10, 0x9FD8FF, true);
+        g.fill(x, y, x + filled, y + 5, 0xFFE8B63A);
+        g.drawString(mc.font, Component.translatable("gui.jojomod.breath", s.breath(), s.maxBreath()), x, y - 10, 0xFFE08A, true);
     }
 
     static void renderAbilityHotbar(GuiGraphics g, Font font, SyncPayload s) {

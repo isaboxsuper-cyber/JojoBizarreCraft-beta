@@ -9,7 +9,25 @@ import net.minecraft.sounds.SoundSource;
 public final class StandSounds {
     private StandSounds() {}
 
+    /** Ultimo som de Stand tocado por cada jogador: quando outro comeca, o anterior e cortado. */
+    private static final java.util.Map<java.util.UUID, net.minecraft.resources.ResourceLocation> LAST = new java.util.HashMap<>();
+
+    public static void clearState() {
+        LAST.clear();
+    }
+
+    private static void cutPrevious(ServerPlayer p, SoundEvent next) {
+        net.minecraft.resources.ResourceLocation prev = LAST.put(p.getUUID(), next.getLocation());
+        if (prev == null) return;
+        net.minecraft.network.protocol.game.ClientboundStopSoundPacket pk =
+                new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(prev, SoundSource.PLAYERS);
+        for (ServerPlayer o : p.server.getPlayerList().getPlayers()) {
+            if (o.level() == p.level() && o.distanceToSqr(p) < 96.0 * 96.0) o.connection.send(pk);
+        }
+    }
+
     public static void play(ServerPlayer p, Supplier<SoundEvent> s, float vol) {
+        cutPrevious(p, s.get());
         p.level().playSound(null, p.blockPosition(), s.get(), SoundSource.PLAYERS, vol, 1.0F);
     }
 
@@ -44,6 +62,10 @@ public final class StandSounds {
     public static void onAbility(ServerPlayer p, String key) {
         switch (key) {
             case "star_platinum.c1" -> playFor(p, ModSounds.STAR_PLATINUM_BARRAGE, 1.0F, 3 + 30 * 2);
+            case "star_platinum.c2" -> play(p, ModSounds.STAR_PLATINUM_PUNCH, 1.0F);
+            case "star_platinum.c3" -> play(p, ModSounds.STAR_FINGER, 1.0F);
+            case "the_world.c1" -> playFor(p, ModSounds.THE_WORLD_BARRAGE, 1.0F, 3 + 20 * 2);
+            case "the_world.c2" -> play(p, ModSounds.THE_WORLD_PUNCH, 1.0F);
             case "star_platinum.c6" -> play(p, ModSounds.STAR_PLATINUM_TIME_STOP, 1.0F);
             case "the_world.c6" -> play(p, ModSounds.THE_WORLD_TIME_STOP, 1.0F);
             case "the_world.q2" -> play(p, ModSounds.TIME_SKIP, 1.0F);
@@ -55,6 +77,15 @@ public final class StandSounds {
             default -> {
                 if (key.startsWith("gold_experience.")) play(p, ModSounds.GOLD_EXPERIENCE_ABILITY, 1.0F);
             }
+        }
+    }
+
+    /** Soco normal do Stand ao acertar/quebrar. */
+    public static void punch(ServerPlayer p, String stand) {
+        switch (stand) {
+            case "star_platinum" -> play(p, ModSounds.STAR_PLATINUM_PUNCH, 0.8F);
+            case "the_world" -> play(p, ModSounds.THE_WORLD_PUNCH, 0.8F);
+            default -> play(p, ModSounds.STAND_PUNCH, 0.8F);
         }
     }
 
