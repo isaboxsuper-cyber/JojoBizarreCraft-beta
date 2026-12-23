@@ -410,5 +410,7 @@
   "item.jojomod.arrow_fragment": "Arrow Fragment",
   "item.jojomod.arrow_fragment.tooltip": "Found in chests. 4 fragments make a Stand Arrow.",
   "block.jojomod.stellar_debris_ore": "Stellar Debris Ore",
-  "msg.jojomod.arrow_confirm": "§eYou already have %s. Use the arrow again within 10 seconds to CONFIRM and swap your Stand (you may lose it for a different one)."
+  "msg.jojomod.arrow_confirm": "§eYou already have %s. Use the arrow again within 10 seconds to CONFIRM and swap your Stand (you may lose it for a different one).",
+  "item.jojomod.dio_knife": "Dio's Knife",
+  "item.jojomod.dio_knife.tooltip": "Right click: throw. Sneak + right click: throw 3 in a fan."
 }

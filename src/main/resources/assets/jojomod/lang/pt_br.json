@@ -410,5 +410,7 @@
   "item.jojomod.arrow_fragment": "Fragmento de Flecha",
   "item.jojomod.arrow_fragment.tooltip": "Achado em baús. 4 fragmentos formam uma Flecha de Stand.",
   "block.jojomod.stellar_debris_ore": "Minério de Detrito Estelar",
-  "msg.jojomod.arrow_confirm": "§eVocê já tem %s. Use a flecha de novo em até 10 segundos para CONFIRMAR a troca de Stand (você perde o atual por outro diferente)."
+  "msg.jojomod.arrow_confirm": "§eVocê já tem %s. Use a flecha de novo em até 10 segundos para CONFIRMAR a troca de Stand (você perde o atual por outro diferente).",
+  "item.jojomod.dio_knife": "Faca do Dio",
+  "item.jojomod.dio_knife.tooltip": "Botão direito: arremessa. Agachado + botão direito: arremessa 3 em leque."
 }

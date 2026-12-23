@@ -22,6 +22,9 @@ public class ModItems {
     public static final DeferredItem<Item> STAND_ARROW = ITEMS.register("stand_arrow",
             () -> new StandArrowItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
+    public static final DeferredItem<Item> DIO_KNIFE = ITEMS.register("dio_knife",
+            () -> new com.jojomod.item.DioKnifeItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+
     public static final DeferredItem<Item> STELLAR_DEBRIS = ITEMS.register("stellar_debris",
             () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> ARROWHEAD = ITEMS.register("arrowhead",

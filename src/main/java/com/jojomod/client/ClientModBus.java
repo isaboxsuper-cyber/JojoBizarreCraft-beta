@@ -50,5 +50,6 @@ public class ClientModBus {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.ZEPPELI.get(), ZeppeliRenderer::new);
         event.registerEntityRenderer(ModEntities.STAND.get(), StandRenderer::new);
+        event.registerEntityRenderer(ModEntities.DIO_KNIFE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
     }
 }

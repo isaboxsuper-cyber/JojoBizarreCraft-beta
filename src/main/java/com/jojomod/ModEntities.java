@@ -18,6 +18,10 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .build("zeppeli"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jojomod.entity.DioKnifeEntity>> DIO_KNIFE = ENTITIES.register("dio_knife",
+            () -> EntityType.Builder.<com.jojomod.entity.DioKnifeEntity>of(com.jojomod.entity.DioKnifeEntity::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("dio_knife"));
+
     /** O corpo visivel do Stand (segue o dono, nao e salvo no mundo). */
     public static final DeferredHolder<EntityType<?>, EntityType<StandEntity>> STAND = ENTITIES.register("stand",
             () -> EntityType.Builder.<StandEntity>of(StandEntity::new, MobCategory.MISC)

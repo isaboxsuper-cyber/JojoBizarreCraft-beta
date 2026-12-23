@@ -18,6 +18,7 @@ public class ModTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.STAND_ARROW.get());
                         output.accept(ModItems.ARROWHEAD.get());
+                        output.accept(ModItems.DIO_KNIFE.get());
                         output.accept(ModItems.ARROW_FRAGMENT.get());
                         output.accept(ModItems.STELLAR_DEBRIS.get());
                         output.accept(ModItems.STELLAR_DEBRIS_ORE.get());
