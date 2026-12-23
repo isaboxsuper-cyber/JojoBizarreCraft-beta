@@ -22,6 +22,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public class StandArrowItem extends Item {
+    /** Jogador -> tick limite da confirmacao de troca de Stand. */
+    private static final java.util.Map<java.util.UUID, Long> PENDING = new java.util.HashMap<>();
+
     public StandArrowItem(Properties props) {
         super(props);
     }
@@ -34,8 +37,15 @@ public class StandArrowItem extends Item {
 
         JojoData d = sp.getData(ModAttachments.JOJO);
         if (!d.stand.isEmpty()) {
-            Combat.msg(sp, "already_stand", Component.translatable("stand.jojomod." + d.stand));
-            return InteractionResultHolder.fail(stack);
+            // Ja tem Stand: exige confirmacao (usar a flecha de novo em ate 10 s)
+            long now = level.getGameTime();
+            Long until = PENDING.get(sp.getUUID());
+            if (until == null || now > until) {
+                PENDING.put(sp.getUUID(), now + 200L);
+                Combat.chat(sp, "arrow_confirm", Component.translatable("stand.jojomod." + d.stand));
+                return InteractionResultHolder.fail(stack);
+            }
+            PENDING.remove(sp.getUUID());
         }
         if (sp.getHealth() <= 8.0F && !sp.isCreative()) {
             Combat.msg(sp, "too_weak");
@@ -52,9 +62,12 @@ public class StandArrowItem extends Item {
             return InteractionResultHolder.consume(stack);
         }
 
+        String old = d.stand;
         String id = Stands.random(level.random);
+        for (int i = 0; i < 8 && id.equals(old); i++) id = Stands.random(level.random);
         d.stand = id;
         d.standActive = false;
+        d.combat = false;
         d.standUnlocks = 0;
         d.stats = new ArrayList<>(List.of(0, 0, 0, 0, 0, 0));
         com.jojomod.Hotbar.removeStand(d);

@@ -22,6 +22,15 @@ public class ModItems {
     public static final DeferredItem<Item> STAND_ARROW = ITEMS.register("stand_arrow",
             () -> new StandArrowItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
+    public static final DeferredItem<Item> STELLAR_DEBRIS = ITEMS.register("stellar_debris",
+            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> ARROWHEAD = ITEMS.register("arrowhead",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> ARROW_FRAGMENT = ITEMS.register("arrow_fragment",
+            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> STELLAR_DEBRIS_ORE = ITEMS.register("stellar_debris_ore",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.STELLAR_DEBRIS_ORE.get(), new Item.Properties()));
+
     /** Chapeu do Zeppeli: preto com faixa quadriculada (cores mudam pelo craft de chapeus). */
     public static final DeferredItem<Item> ZEPPELI_HAT = ITEMS.register("zeppeli_hat",
             () -> new com.jojomod.item.HatItem(new Item.Properties().stacksTo(1), 0x1D1D21, 0xFFFFFF));

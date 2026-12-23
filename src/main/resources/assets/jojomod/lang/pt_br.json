@@ -402,5 +402,13 @@
   "msg.jojomod.stake_done": "§7A estaca atravessa seu peito... você morre como vampiro e renasce humano.",
   "msg.jojomod.vampire_permanent": "§7Não há volta: só uma Estaca de Madeira pode te tornar humano de novo.",
   "msg.jojomod.aja_need_vampire": "§cSó vampiros podem usar a Pedra de Aja.",
-  "msg.jojomod.aja_need_stone": "§cVocê precisa de uma Pedra Vermelha de Aja no inventário."
+  "msg.jojomod.aja_need_stone": "§cVocê precisa de uma Pedra Vermelha de Aja no inventário.",
+  "item.jojomod.stellar_debris": "Detrito Estelar",
+  "item.jojomod.stellar_debris.tooltip": "Mineral que veio do espaço. Combine com um diamante para forjar uma Ponta de Flecha.",
+  "item.jojomod.arrowhead": "Ponta de Flecha",
+  "item.jojomod.arrowhead.tooltip": "Craft: Ponta de Flecha + Graveto + Pena = Flecha de Stand.",
+  "item.jojomod.arrow_fragment": "Fragmento de Flecha",
+  "item.jojomod.arrow_fragment.tooltip": "Achado em baús. 4 fragmentos formam uma Flecha de Stand.",
+  "block.jojomod.stellar_debris_ore": "Minério de Detrito Estelar",
+  "msg.jojomod.arrow_confirm": "§eVocê já tem %s. Use a flecha de novo em até 10 segundos para CONFIRMAR a troca de Stand (você perde o atual por outro diferente)."
 }

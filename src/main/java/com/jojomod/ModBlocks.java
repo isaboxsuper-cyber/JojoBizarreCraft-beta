@@ -12,4 +12,9 @@ public class ModBlocks {
 
     public static final DeferredBlock<Block> ROKAKAKA_BUSH = BLOCKS.register("rokakaka_bush",
             () -> new RokakakaBushBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH)));
+
+    /** Minerio de Detrito Estelar (veio do espaco, como no anime). */
+    public static final DeferredBlock<Block> STELLAR_DEBRIS_ORE = BLOCKS.register("stellar_debris_ore",
+            () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_ORE).strength(4.0F, 6.0F)
+                    .requiresCorrectToolForDrops()));
 }

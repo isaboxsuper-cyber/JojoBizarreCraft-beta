@@ -13,7 +13,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 
 /**
- * Flecha de Stand: baus de varias estruturas.
+ * Fragmentos de Flecha de Stand: baus de varias estruturas.
  * Mascara de Pedra e Pedra Vermelha de Aja: SOMENTE em templos da selva (Aja e mais rara).
  */
 @EventBusSubscriber(modid = JojoMod.MOD_ID)
@@ -34,7 +34,14 @@ public class LootEvents {
         String path = event.getName().getPath();
 
         if (ARROW_TABLES.contains(path)) {
-            event.getTable().addPool(pool(ModItems.STAND_ARROW.get(), 0.15F));
+            // So fragmentos de flecha (a flecha inteira nao aparece mais em baus)
+            event.getTable().addPool(LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(0.30F))
+                    .add(LootItem.lootTableItem(ModItems.ARROW_FRAGMENT.get())
+                            .apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction
+                                    .setCount(net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(1, 2))))
+                    .build());
         }
         if (JUNGLE_TEMPLE.equals(path)) {
             event.getTable().addPool(pool(ModItems.STONE_MASK.get(), 0.15F));

@@ -402,5 +402,13 @@
   "msg.jojomod.stake_done": "§7The stake pierces your chest... you die a vampire and are reborn human.",
   "msg.jojomod.vampire_permanent": "§7There is no going back: only a Wooden Stake can make you human again.",
   "msg.jojomod.aja_need_vampire": "§cOnly vampires can use the Stone of Aja.",
-  "msg.jojomod.aja_need_stone": "§cYou need a Red Stone of Aja in your inventory."
+  "msg.jojomod.aja_need_stone": "§cYou need a Red Stone of Aja in your inventory.",
+  "item.jojomod.stellar_debris": "Stellar Debris",
+  "item.jojomod.stellar_debris.tooltip": "Mineral that fell from space. Combine with a diamond to forge an Arrowhead.",
+  "item.jojomod.arrowhead": "Arrowhead",
+  "item.jojomod.arrowhead.tooltip": "Craft: Arrowhead + Stick + Feather = Stand Arrow.",
+  "item.jojomod.arrow_fragment": "Arrow Fragment",
+  "item.jojomod.arrow_fragment.tooltip": "Found in chests. 4 fragments make a Stand Arrow.",
+  "block.jojomod.stellar_debris_ore": "Stellar Debris Ore",
+  "msg.jojomod.arrow_confirm": "§eYou already have %s. Use the arrow again within 10 seconds to CONFIRM and swap your Stand (you may lose it for a different one)."
 }
